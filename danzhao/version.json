@@ -1,12 +1,12 @@
 {
-  "version": "0.6.4",
-  "versionCode": 21,
+  "version": "0.6.5",
+  "versionCode": 22,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@805c257f26985c57efd6172ce69550da7d28c90c/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@53f80431622716545518f72f07aaa02552143938/danzhao/app.apk"
   ],
-  "sha256": "03dbce249eee525c9e365b0a7923f70753669b51d4d4fda926d0eb7ff7bac8e8",
+  "sha256": "1e57aa27f2232b8d80a765dddfad081967dd7a0ef0f07569f6e071f04787a141",
   "size": 398276,
   "notes": "安全修复、选项打乱、统计与排版优化"
 }
