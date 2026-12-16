@@ -1058,14 +1058,43 @@ window.__dzExplain=function(q,chosen,ok,hideAnswer){
 .dz-open-input:focus{outline:none;border-color:var(--teal)}
 .dz-open-input.one{min-height:52px}
 .dz-sketch{width:100%;height:auto;display:block;margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
-.dz-sketch-row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.dz-sketch-row{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .dz-sketch-row.note{margin:0}
-.dz-grade-status{margin-top:8px;font-size:14px;line-height:1.6}
-.dz-review-ans{background:var(--chip);border-radius:11px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-.dz-review-ref{margin-top:8px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.dz-grade-status{margin-top:10px;font-size:14.5px;line-height:1.65;font-weight:600}
+.dz-grade-status:not(:empty){background:var(--chip);color:var(--ink);border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;text-align:left}
+/* 批改结果：一眼看清谁批改——AI=紫色徽章，本地=黄色徽章；每小题分「你的答案 / 批改 / 参考答案」三块 */
+.dz-grader{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.dz-grader .dz-total{font-size:16px;font-weight:700}
+.dz-grader .dz-total b{font-size:24px;color:var(--teal)}
+.dz-grader-badge{display:inline-flex;align-items:center;gap:7px;font-size:16px;font-weight:800;letter-spacing:.02em;border-radius:99px;padding:7px 16px;line-height:1.35}
+.dz-grader-badge::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.dz-grader-badge.ai{background:#7c5cff;color:#fff}
+.dz-grader-badge.local{background:var(--amber);color:#2a1a02}
+.dz-grader-note{flex-basis:100%;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.dz-review-sub{border-top:1.5px solid var(--line);margin-top:18px;padding-top:16px}
+.dz-review-head{display:flex;align-items:flex-start;gap:10px}
+.dz-review-head .qtext{flex:1;min-width:0}
+.dz-score-pill{flex:none;font-size:15px;font-weight:800;border-radius:99px;padding:5px 13px;line-height:1.4;background:var(--chip);color:var(--ink)}
+.dz-score-pill.full{background:var(--greenbg);color:var(--green)}
+.dz-score-pill.part{background:rgba(242,176,74,.18);color:#8a5a00}
+html[data-theme="dark"] .dz-score-pill.part{color:var(--amber)}
+.dz-score-pill.zero{background:var(--redbg);color:var(--red)}
+.dz-block{border-radius:13px;padding:11px 14px;margin-top:10px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.dz-block-label{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;border-radius:7px;padding:2px 9px;line-height:1.6;margin-bottom:6px}
+.dz-review-ans{background:var(--chip)}
+.dz-review-ans .dz-block-label{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+.dz-review-grade{border:1.5px solid var(--line)}
+.dz-review-grade.ai{border-color:#7c5cff}
+.dz-review-grade.local{border-color:var(--amber)}
+.dz-review-grade .dz-block-label.ai{background:#7c5cff;color:#fff}
+.dz-review-grade .dz-block-label.local{background:var(--amber);color:#2a1a02}
+.dz-review-grade .dz-grade-score{font-weight:800;margin-left:8px}
+.dz-review-ref{background:var(--greenbg)}
+.dz-review-ref .dz-block-label{background:#0a7a55;color:#fff}
 .dz-review-score{display:inline-block;font-weight:700;color:var(--teal2)}
+.dz-review-hit{color:var(--green)}
 .dz-review-miss{color:var(--red)}
-.dz-review-sketch{max-width:100%;border:1px solid var(--line);border-radius:11px;margin-top:8px;background:#fff}
+.dz-review-sketch{max-width:100%;border:1px solid var(--line);border-radius:11px;margin-top:8px;background:#fff;display:block}
 </style>
 <script>
 /* ===== 综合探究开放大题（按官方样题形式）=====
@@ -1076,7 +1105,12 @@ window.__dzExplain=function(q,chosen,ok,hideAnswer){
 白鹿密钥只放在服务器接口的环境变量里，不进软件。 */
 (function(){
 "use strict";
-var GRADE_URL="https://koxqndylpugndcpoebgr.supabase.co/functions/v1/grade-answer";
+/* AI 打分双线路：主地址 Supabase 接口，备用地址官网转发同一接口；
+   两条都不通就保留本地得分点分数（离线兜底）。 */
+var GRADE_URLS=[
+"https://koxqndylpugndcpoebgr.supabase.co/functions/v1/grade-answer",
+"https://danzhao-beikao.pages.dev/api/sb/functions/v1/grade-answer"
+];
 var GRADE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtveHFuZHlscHVnbmRjcG9lYmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTkxMTYsImV4cCI6MjExMjk3NTExNn0.f3CUwuCgysGHuhy8IgIHnO0CrAVAHf95xcDlDNF-SV0";
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function norm(t){return String(t==null?"":t).toLowerCase().replace(/[\s，。；：、,.!?！？;:'"“”‘’（）()\[\]]/g,"");}
@@ -1225,7 +1259,7 @@ var a=ans[i]||{t:"",sk:""};
 html+='<div class="subq"><div class="qtext">'+esc(sub.q)+'（'+sub.pts+'分）</div>';
 if(sub.sketch){
 html+='<canvas class="dz-sketch" data-open-sketch="'+i+'" width="900" height="520" aria-label="草图画板"></canvas>';
-html+='<div class="dz-sketch-row"><button type="button" class="btn ghost small" data-open-clear="'+i+'">清除草图</button><span class="note">用手指或鼠标在画板上画草图</span></div>';
+html+='<div class="dz-sketch-row"><button type="button" class="btn ghost small" data-open-undo="'+i+'" disabled>撤销上一笔</button><button type="button" class="btn ghost small" data-open-redo="'+i+'" disabled>重做</button><button type="button" class="btn ghost small" data-open-clear="'+i+'">清除草图</button><span class="note">用手指或鼠标在画板上画草图</span></div>';
 }
 html+='<textarea class="dz-open-input'+(sub.one?" one":"")+'" data-open-sub="'+i+'" rows="'+(sub.one?1:3)+'" placeholder="'+(sub.sketch?"在这里用文字标注说明你的草图…":"在这里写你的答案…")+'">'+esc(a.t||"")+'</textarea>';
 html+='</div>';
@@ -1250,9 +1284,67 @@ root.querySelectorAll("[data-open-sketch]").forEach(function(cv){
 var idx=+cv.getAttribute("data-open-sketch"),ctx=cv.getContext("2d");
 ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
 ctx.strokeStyle="#222222";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";
-if(ans[idx].sk){
+var hadSketch=!!ans[idx].sk,loaded=!hadSketch;
+/* 撤销/重做：每画完一笔存一张快照，最多留 40 步；清除也算一步，能撤销回来 */
+var undoBtn=root.querySelector('[data-open-undo="'+idx+'"]');
+var redoBtn=root.querySelector('[data-open-redo="'+idx+'"]');
+var clearBtn=root.querySelector('[data-open-clear="'+idx+'"]');
+var history=[],hIndex=-1,restoreToken=0;
+function snapshot(blank){
+try{return{url:cv.toDataURL("image/jpeg",0.72),blank:!!blank};}
+catch(err){return{url:"",blank:!!blank};}
+}
+function paintButtons(){
+if(undoBtn)undoBtn.disabled=hIndex<=0;
+if(redoBtn)redoBtn.disabled=hIndex<0||hIndex>=history.length-1;
+}
+function ensureBase(){
+if(hIndex<0){history=[snapshot(!hadSketch||!loaded)];hIndex=0;paintButtons();}
+}
+function pushHistory(blank){
+ensureBase();
+history=history.slice(0,hIndex+1);
+history.push(snapshot(blank));
+if(history.length>40)history.shift();
+hIndex=history.length-1;
+paintButtons();
+}
+function applyEntry(entry){
+var token=++restoreToken;
+ans[idx].sk=entry.blank?"":entry.url;
+if(entry.url){
 var img=new Image();
-img.onload=function(){ctx.drawImage(img,0,0,cv.width,cv.height);};
+img.onload=function(){
+if(token!==restoreToken)return;
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+ctx.drawImage(img,0,0,cv.width,cv.height);
+};
+img.src=entry.url;
+}
+paintStatus(root,item,ans);
+paintButtons();
+}
+if(undoBtn)undoBtn.addEventListener("click",function(){
+if(hIndex>0){hIndex--;applyEntry(history[hIndex]);}
+});
+if(redoBtn)redoBtn.addEventListener("click",function(){
+if(hIndex>=0&&hIndex<history.length-1){hIndex++;applyEntry(history[hIndex]);}
+});
+if(clearBtn)clearBtn.addEventListener("click",function(){
+ensureBase();
+if(history[hIndex].blank)return;
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+pushHistory(true);
+ans[idx].sk="";
+paintStatus(root,item,ans);
+});
+paintButtons();
+if(hadSketch){
+var img=new Image();
+img.onload=function(){
+loaded=true;
+if(hIndex<0)ctx.drawImage(img,0,0,cv.width,cv.height);
+};
 img.src=ans[idx].sk;
 }
 var drawing=false,last=null;
@@ -1261,7 +1353,9 @@ var r=cv.getBoundingClientRect();
 return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};
 }
 cv.addEventListener("pointerdown",function(e){
+ensureBase();
 drawing=true;last=pos(e);
+ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x,last.y);ctx.stroke();
 try{cv.setPointerCapture(e.pointerId);}catch(err){}
 e.preventDefault();
 });
@@ -1273,19 +1367,15 @@ last=p;e.preventDefault();
 });
 function end(){
 if(!drawing)return;drawing=false;
-try{ans[idx].sk=cv.toDataURL("image/jpeg",0.72);}catch(err){}
+pushHistory(false);
+ans[idx].sk=history[hIndex].url;
 paintStatus(root,item,ans);
 }
 cv.addEventListener("pointerup",end);
 cv.addEventListener("pointercancel",end);
-});
-root.querySelectorAll("[data-open-clear]").forEach(function(btn){
-btn.addEventListener("click",function(){
-var idx=+btn.getAttribute("data-open-clear");
-ans[idx].sk="";
-var cv=root.querySelector('[data-open-sketch="'+idx+'"]');
-if(cv){var ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
-paintStatus(root,item,ans);
+/* 画图时的触摸只归画板，不往外冒泡，免得被左右滑切题/切页面手势抢走 */
+["touchstart","touchmove","touchend","touchcancel"].forEach(function(type){
+cv.addEventListener(type,function(e){e.stopPropagation();},{passive:true});
 });
 });
 }
@@ -1312,17 +1402,37 @@ return{score:total,subs:subs,by:"local"};
 
 function reviewHTML(item,ans){
 var b=bankOf(item),g=item._grade||localGrade(item,ans),html="";
+var isAI=g.by==="ai",who=isAI?"ai":"local";
+var whoName=isAI?"AI 批改 · 白鹿":"本地批改 · 按得分点";
 html+='<div class="material"><b class="t">'+esc(b.title)+'</b>'+esc(b.material)+'</div>';
-html+='<div class="dz-open-status">本题得分 <span class="dz-review-score">'+g.score+' / 15分</span>（'+(g.by==="ai"?"AI 打分":"本地得分点打分")+'）</div>';
+/* 顶部一眼看清：总分 + 谁批改的大徽章（紫色=AI，黄色=本地） */
+html+='<div class="dz-grader"><span class="dz-total">本题得分 <b>'+g.score+'</b> / 15分</span>'
++'<span class="dz-grader-badge '+who+'">'+whoName+'</span>'
++'<span class="dz-grader-note">'+(isAI
+?"这道题的分数和下面每小题的点评，都是 AI（白鹿）批改的。"
+:"这道题现在是本地按得分点批改的（对照关键词打分），所以没有 AI 点评。")
++'</span></div>';
 b.subs.forEach(function(sub,i){
 var a=ans[i]||{t:"",sk:""},sg=g.subs[i]||{score:0,points:sub.pts,hit:[],miss:[]};
-html+='<div class="subq"><div class="qtext">'+esc(sub.q)+'（'+sub.pts+'分）</div>';
-html+='<div class="dz-review-ans"><b>你的答案</b>（<span class="dz-review-score">'+sg.score+' / '+sub.pts+'分</span>）\n'+esc(a.t&&a.t.trim()?a.t:"（没写）")+'</div>';
+var pill=sg.score>=sub.pts?"full":(sg.score>0?"part":"zero");
+html+='<div class="subq dz-review-sub"><div class="dz-review-head"><div class="qtext">'+esc(sub.q)+'（'+sub.pts+'分）</div>'
++'<span class="dz-score-pill '+pill+'">'+sg.score+' / '+sub.pts+'分</span></div>';
+/* 第一块：你的答案 */
+html+='<div class="dz-block dz-review-ans"><span class="dz-block-label">你的答案</span>\n'
++esc(a.t&&a.t.trim()?a.t:"（没写）");
 if(a.sk)html+='<img class="dz-review-sketch" alt="你画的草图" src="'+a.sk+'">';
-if(sg.comment)html+='<div class="dz-review-ref"><b>AI 点评：</b>'+esc(sg.comment)+'</div>';
-if(sg.hit&&sg.hit.length)html+='<div class="dz-review-ref">得分点命中：'+esc(sg.hit.join("、"))+'</div>';
-if(sg.miss&&sg.miss.length)html+='<div class="dz-review-ref dz-review-miss">还没答到的得分点：'+esc(sg.miss.join("、"))+'</div>';
-html+='<div class="dz-review-ref"><b>参考答案：</b>'+esc(sub.ref)+'</div>';
+html+='</div>';
+/* 第二块：谁批改 + 点评 + 得分点对照 */
+html+='<div class="dz-block dz-review-grade '+who+'"><span class="dz-block-label '+who+'">'+whoName+'</span>'
++'<span class="dz-grade-score">'+sg.score+' / '+sub.pts+'分</span>\n';
+if(sg.comment)html+=esc(sg.comment)+'\n';
+else if(!isAI)html+='本地按得分点对照打分，没有点评。\n';
+else html+='AI 已打分，这小题没写点评。\n';
+if(sg.hit&&sg.hit.length)html+='<span class="dz-review-hit">✓ 答到的得分点：'+esc(sg.hit.join("、"))+'</span>\n';
+if(sg.miss&&sg.miss.length)html+='<span class="dz-review-miss">✕ 还没答到的得分点：'+esc(sg.miss.join("、"))+'</span>\n';
+html=html.replace(/\n$/,"")+'</div>';
+/* 第三块：参考答案 */
+html+='<div class="dz-block dz-review-ref"><span class="dz-block-label">参考答案</span>\n'+esc(sub.ref)+'</div>';
 html+='</div>';
 });
 return html;
@@ -1345,7 +1455,7 @@ var compIdx=[];
 exam.items.forEach(function(it,i){if(it.kind==="comp")compIdx.push(i);});
 if(!compIdx.length)return;
 var entry=hooks.data&&hooks.data.exams?hooks.data.exams[hooks.data.exams.length-1]:null;
-setStatus("综合探究已按得分点在本地出分，正在用 AI 复核打分，稍等一下会自动修正…");
+setStatus("AI 正在批改（白鹿）…现在看到的是黄色「本地批改」的分数，AI 批改完会自动换成紫色「AI 批改」并修正分数。");
 var payload={items:compIdx.map(function(i){
 var it=exam.items[i],b=bankOf(it),ans=exam.answers[i];
 return{subj:it.subj,title:b.title,material:b.material,subs:b.subs.map(function(sub,j){
@@ -1354,16 +1464,28 @@ rubric:sub.rubric.map(function(g){return g.label+"（"+g.pts+"分）";}),
 answer:(ans[j]&&ans[j].t)||"",sketch:(ans[j]&&ans[j].sk)||""};
 })};
 })};
+function gradeFetch(i){
 var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-var timer=setTimeout(function(){if(ctrl)try{ctrl.abort();}catch(e){}},120000);
-fetch(GRADE_URL,{method:"POST",
+var timer=setTimeout(function(){if(ctrl)try{ctrl.abort();}catch(e){}},60000);
+return fetch(GRADE_URLS[i],{method:"POST",
 headers:{apikey:GRADE_KEY,"Content-Type":"application/json"},
 body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined
 }).then(function(r){
+clearTimeout(timer);
+var ct=(r.headers&&r.headers.get&&r.headers.get("content-type"))||"";
+if(ct.indexOf("text/html")!==-1)throw new Error("not-api");
 if(!r.ok)throw new Error("http "+r.status);
 return r.json();
 }).then(function(data){
+if(!data||!Array.isArray(data.grades)||data.grades.length!==compIdx.length)throw new Error("bad grades");
+return data;
+}).catch(function(e){
 clearTimeout(timer);
+if(i+1<GRADE_URLS.length)return gradeFetch(i+1);
+throw e;
+});
+}
+gradeFetch(0).then(function(data){
 if(!data||!Array.isArray(data.grades)||data.grades.length!==compIdx.length)throw new Error("bad grades");
 compIdx.forEach(function(i,k){
 var it=exam.items[i],b=bankOf(it),ai=data.grades[k];
@@ -1388,11 +1510,10 @@ exam.result.type.comp+=delta;
 });
 if(entry)entry.total=exam.result.total;
 hooks.save();hooks.rerender();
-setStatus("综合探究已用 AI 打分（白鹿），分数已修正到总分里。下面逐题讲解里有每小题的 AI 点评。");
+setStatus("✓ AI 批改完成（白鹿）：综合探究分数已修正到总分里，每小题的紫色「AI 批改」框里有点评。");
 hooks.toast("AI 打分完成，总分 "+exam.result.total+" 分");
 }).catch(function(){
-clearTimeout(timer);
-setStatus("AI 打分没连上（没网或接口忙），综合探究已用本地得分点打分，分数照样算进总分。");
+setStatus("本地批改：AI 没连上（没网或接口忙），综合探究按本地得分点打分，分数照样算进总分。");
 });
 }
 
@@ -1408,7 +1529,16 @@ reviewHTML:reviewHTML,gradeAll:gradeAll,bank:BANK};
 "use strict";
 var SB="https://koxqndylpugndcpoebgr.supabase.co";
 var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtveHFuZHlscHVnbmRjcG9lYmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTkxMTYsImV4cCI6MjExMjk3NTExNn0.f3CUwuCgysGHuhy8IgIHnO0CrAVAHf95xcDlDNF-SV0";
-var PAPERS_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/questions.json";
+/* 题库多线路（国内优先）：以前只连 raw.githubusercontent，国内经常连不上/卡住。
+   现在几条镜像并行拉、取版本号最高的那份，某条连不上不影响其他条。 */
+var PAPERS_URLS=[
+  "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
+  "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
+  "https://testingcf.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
+  "https://danzhao-beikao.pages.dev/questions.json",
+  "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
+  "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/questions.json"
+];
 var LB_KEY="danzhao_lb_v1",PAPER_KEY="danzhao_papers_v1",DONE_KEY="danzhao_papers_done_v1";
 var SUBJ={it:"信息技术",tech:"通用技术",music:"音乐",art:"美术",labour:"综合实践与劳动"};
 function $(id){return document.getElementById(id);}
@@ -1429,6 +1559,35 @@ function fetchT(url,opt,ms){
   })]);
 }
 function sbHeaders(extra){var h={apikey:KEY,Authorization:"Bearer "+KEY};if(extra)for(var k in extra)h[k]=extra[k];return h;}
+/* 云端双线路：主地址 Supabase（新加坡），备用地址官网转发（Cloudflare Pages Function
+   /api/sb/* 转发到同一 Supabase，部署见发布说明）。主线路连不上/超时/5xx 时自动切备用，
+   哪条通了就记住哪条，下次先走通的那条，免得每次都等主线路超时。
+   备用转发没部署时官网会返回网页 HTML，这里识别出来当失败，不会把网页当接口数据。
+   两条都不通就抛错，调用方走本地兜底（同步存本机待重试、排行榜显示本机数据）。 */
+var SB_BACKUP="https://danzhao-beikao.pages.dev/api/sb";
+var sbUseBackup=false;
+function sbFetch(path,opt,ms){
+  var bases=sbUseBackup?[SB_BACKUP,SB]:[SB,SB_BACKUP];
+  var method=((opt&&opt.method)||"GET").toUpperCase();
+  var prefer=(opt&&opt.headers&&opt.headers.Prefer)||"";
+  /* 超时重试只对幂等请求：GET、PUT、upsert。登录/注册/刷新令牌超时后不盲目重发，
+     免得请求其实已到服务器、重发反而把令牌轮换弄失效；这类请求快速连接失败时仍会切备用。 */
+  var retryOnTimeout=method==="GET"||method==="PUT"||prefer.indexOf("merge-duplicates")!==-1;
+  function attempt(i){
+    var o={};if(opt)for(var k in opt)if(k!=="signal")o[k]=opt[k];
+    return fetchT(bases[i]+path,o,ms).then(function(r){
+      var ct=(r.headers&&r.headers.get&&r.headers.get("content-type"))||"";
+      if(ct.indexOf("text/html")!==-1)throw new Error("not-api");
+      if(r.status>=500&&i+1<bases.length)return attempt(i+1);
+      sbUseBackup=bases[i]===SB_BACKUP;
+      return r;
+    }).catch(function(e){
+      if(i+1<bases.length&&(!e||!e.timeout||retryOnTimeout))return attempt(i+1);
+      throw e;
+    });
+  }
+  return attempt(0);
+}
 /* 账号（登录用，内部键）与用户名（显示用）分开：currentUser 永远返回账号 */
 function currentUser(){
   var g=$("authGate");if(g&&!g.classList.contains("hidden"))return null;
@@ -1588,7 +1747,7 @@ function report(){
   var chain=Promise.resolve();
   list.forEach(function(it){
     chain=chain.then(function(){
-      return fetchT(SB+"/rest/v1/leaderboard?on_conflict=username,day",{
+      return sbFetch("/rest/v1/leaderboard?on_conflict=username,day",{
         method:"POST",
         headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),
         body:JSON.stringify({username:lbNameOf(it.name),day:it.day,month:it.day.slice(0,7),total:it.total,correct:it.correct,updated_at:new Date().toISOString()})
@@ -1690,7 +1849,7 @@ function loadRank(){
     ?"select=username,total,correct,day,updated_at&day=eq."+today+"&order=total.desc&limit=200"
     :"select=username,total,correct,day,updated_at&month=eq."+month+"&limit=1000";
   if(!rankCache[period])$("rankList").innerHTML='<div class="empty">正在加载排行榜…</div>';
-  fetchT(SB+"/rest/v1/leaderboard?"+q,{headers:sbHeaders(),cache:"no-store"},8000)
+  sbFetch("/rest/v1/leaderboard?"+q,{headers:sbHeaders(),cache:"no-store"},8000)
     .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
     .then(function(data){
       var rows=aggregateRank(data||[]);
@@ -1731,7 +1890,7 @@ document.querySelectorAll('#tabbar button[data-view="rank"]').forEach(function(b
 var avatarRowsCache=null,avatarRowsAt=0,avatarRowsTime={};
 function fetchAvatarRows(){
   if(avatarRowsCache&&Date.now()-avatarRowsAt<60000)return Promise.resolve(avatarRowsCache);
-  return fetchT(SB+"/rest/v1/leaderboard?select=username,updated_at&day=eq.1970-01-01&order=updated_at.desc&limit=300",
+  return sbFetch("/rest/v1/leaderboard?select=username,updated_at&day=eq.1970-01-01&order=updated_at.desc&limit=300",
     {headers:sbHeaders(),cache:"no-store"},8000)
   .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
   .then(function(data){
@@ -1753,7 +1912,7 @@ function postAvatarRow(account){
   var av=avatarOf(account);
   var finish=function(value){
     if(value.length>2200)return Promise.resolve(false);
-    return fetchT(SB+"/rest/v1/leaderboard?on_conflict=username,day",{
+    return sbFetch("/rest/v1/leaderboard?on_conflict=username,day",{
       method:"POST",
       headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),
       body:JSON.stringify({username:account+LB_SEP+value,day:"1970-01-01",month:"1970-01",
@@ -1892,8 +2051,26 @@ var papersFetching=null;
 function fetchPapers(manual){
   if(papersFetching)return papersFetching;
   if(manual)$("dailyNote").textContent="正在刷新题库，联网拉取最新试卷…";
-  var p=fetchT(PAPERS_URL+"?t="+Date.now(),{cache:"no-store"},10000)
-    .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
+  var p=new Promise(function(resolve,reject){
+      var settled=0,best=null,done=false,grace=null;
+      function finish(){
+        if(done)return;done=true;
+        if(grace)clearTimeout(grace);
+        if(best)resolve(best);else reject(new Error("all-mirrors-failed"));
+      }
+      PAPERS_URLS.forEach(function(base){
+        fetchT(base+"?t="+Date.now()+"&r="+Math.floor(Math.random()*1000000000),{cache:"no-store"},8000)
+        .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
+        .then(function(data){
+          var c=cleanPapers(data);
+          if(c&&(!best||(c.version||0)>(cleanPapers(best).version||0)))best=data;
+          /* 任一线路拉到：再等 1.5 秒看有没有更新的版本，然后用最好的那份，不等卡住的线路 */
+          if(best&&!grace)grace=setTimeout(finish,1500);
+        })
+        .catch(function(){})
+        .then(function(){settled++;if(settled>=PAPERS_URLS.length)finish();});
+      });
+    })
     .then(function(data){
       var cleaned=cleanPapers(data);
       var bankInfo2=mergeBank(cleaned?cleaned.bank:[]);
@@ -2049,16 +2226,17 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.1";
+var APP_VERSION="0.6.2";
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
 var VERSION_URLS=[
-  "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json",
+  "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
+  "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
+  "https://testingcf.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
   "https://danzhao-beikao.pages.dev/version.json",
   "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json"
+  "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json"
 ];
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
@@ -2329,7 +2507,7 @@ function saveSession(s){
   else{try{localStorage.removeItem(CLOUD_KEY);}catch(e){}}
 }
 function authRequest(path,body,ms){
-  return fetchT(SB+path,{method:"POST",
+  return sbFetch(path,{method:"POST",
     headers:{apikey:KEY,"Content-Type":"application/json"},
     body:JSON.stringify(body)},ms||10000)
   .then(function(r){
@@ -2358,7 +2536,7 @@ function pushProfileMeta(){
   if(!sess||!sess.access_token)return Promise.resolve(false);
   var account=sess.username,prof=storedProfile(account),av=prof.avatar||"";
   return ensureToken(sess).then(function(token){
-    return fetchT(SB+"/auth/v1/user",{method:"PUT",
+    return sbFetch("/auth/v1/user",{method:"PUT",
       headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify({data:{username:account,display_name:displayNameOf(account),
         display_name_at:prof.nameAt||0,
@@ -2401,7 +2579,7 @@ function cloudHeaders(){
 function pullCloud(retried){
   var sess=session;
   return ensureToken(sess).then(function(token){
-    return fetchT(SB+"/rest/v1/user_progress?select=data,updated_at&user_id=eq."
+    return sbFetch("/rest/v1/user_progress?select=data,updated_at&user_id=eq."
       +encodeURIComponent(sess.user_id),
       {headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"},8000);
   }).then(function(r){
@@ -2423,7 +2601,7 @@ function uploadCloud(pkg,retried,keepalive){
     data:Object.assign({},pkg,{updatedAt:Date.now()}),
     updated_at:new Date().toISOString()};
   return ensureToken(sess).then(function(token){
-    return fetchT(SB+"/rest/v1/user_progress?on_conflict=user_id",{
+    return sbFetch("/rest/v1/user_progress?on_conflict=user_id",{
       method:"POST",
       headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json",
         Prefer:"resolution=merge-duplicates,return=minimal"},
@@ -2973,21 +3151,21 @@ function syncSecFields(selId,customWrapId,answerWrapId){
   if(answerWrapId){var aw=$(answerWrapId);if(aw)aw.classList.toggle("hidden",!sel.value);}
 }
 function fetchRecovery(username){
-  return fetchT(SB+"/rest/v1/recovery?select=username,question&username=eq."
+  return sbFetch("/rest/v1/recovery?select=username,question&username=eq."
     +encodeURIComponent(username),{headers:sbHeaders(),cache:"no-store"},10000)
   .then(function(r){if(!r.ok)throw new Error("recovery-"+r.status);return r.json();})
   .then(function(rows){return rows&&rows.length?rows[0]:null;});
 }
 function verifyRecoveryAnswer(username,answer){
   var h=answerHash(answer);
-  return fetchT(SB+"/rest/v1/recovery?select=username&username=eq."
+  return sbFetch("/rest/v1/recovery?select=username&username=eq."
     +encodeURIComponent(username)+"&answer_hash=eq."+h,
     {headers:sbHeaders(),cache:"no-store"},10000)
   .then(function(r){if(!r.ok)throw new Error("recovery-verify-"+r.status);return r.json();})
   .then(function(rows){return rows&&rows.length?h:null;});
 }
 function saveRecovery(username,question,answer){
-  return fetchT(SB+"/rest/v1/recovery?on_conflict=username",{
+  return sbFetch("/rest/v1/recovery?on_conflict=username",{
     method:"POST",
     headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),
     body:JSON.stringify({username:username,question:question,
@@ -3095,7 +3273,7 @@ if($("recReset"))$("recReset").addEventListener("click",function(){
   if(navigator.onLine===false){recMsg("重置密码需要联网，请连上网络后再试。");return;}
   var btn=$("recReset"),username=recState.username;
   btn.disabled=true;btn.textContent="正在重置…";recMsg("");
-  fetchT(SB+"/functions/v1/reset-password",{
+  sbFetch("/functions/v1/reset-password",{
     method:"POST",
     headers:{apikey:KEY,"Content-Type":"application/json"},
     body:JSON.stringify({username:username,answer:recState.answer,newPassword:pw})
@@ -3261,7 +3439,7 @@ function checkUpdate(manual){
         if(!manual&&dismissed&&dismissed.date===dayStr()&&dismissed.version===best.version){
           resolve(false);return;
         }
-        pendingUpdate={version:String(best.version),apk:best.apk};
+        pendingUpdate={version:String(best.version),apk:best.apk,apks:Array.isArray(best.apks)?best.apks:null};
         $("updateTitle").textContent="发现新版 "+best.version;
         $("updateNotes").textContent=(best.notes?String(best.notes)+"　":"")
           +"当前版本 "+APP_VERSION+"，点「立即更新」下载新版安装，账号和数据不会丢。";
@@ -3280,7 +3458,7 @@ function checkUpdate(manual){
       .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
       .then(function(data){
         okCount++;
-        if(data&&data.version&&typeof data.apk==="string"&&data.apk.indexOf("https://")===0){
+        if(data&&data.version&&((typeof data.apk==="string"&&data.apk.indexOf("https://")===0)||(Array.isArray(data.apks)&&data.apks.length))){ if(!data.apk)data.apk=data.apks[0];
           if(!best||cmpVer(data.version,best.version)>0)best=data; /* 取所有地址里最高的版本 */
           /* 任一地址查到新版：只再等 1.2 秒看有没有更新的，然后立刻提示，不等慢/卡的地址 */
           if(cmpVer(best.version,APP_VERSION)>0&&!graceTimer)
@@ -4111,7 +4289,8 @@ function blocked(){
 }
 function inNoSwipeZone(target){
   if(!target||!target.closest)return true;
-  if(target.closest("#tabbar,.modal,.gate,#landing,input,select,textarea,[contenteditable='true']"))return true;
+  /* 草图画板上横着画一笔不是滑页手势，绝不能切题/切页面 */
+  if(target.closest("#tabbar,.modal,.gate,#landing,input,select,textarea,[contenteditable='true'],canvas,.dz-sketch,[data-open-sketch]"))return true;
   /* 本身能横向滚动的区域（如宽表格）不抢手势 */
   var el=target;
   while(el&&el!==document.body){
@@ -5020,6 +5199,10 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
    - DanZhaoNative.downloadUpdate(url, fileName)：静默下载 APK 到应用私有目录，
      不要弹原生下载框；下载中回调 window.__dzUpdateProgress(百分比0-100, 已下载字节, 总字节)，
      成功回调 window.__dzUpdateDone()，失败回调 window.__dzUpdateError("原因")。
+   - DanZhaoNative.cancelUpdate()：取消正在进行的更新下载（换线路前网页会调用；
+     新版壳应同时支持 downloadUpdate(url, fileName, attempt) 并在
+     __dzUpdateProgress(pct,loaded,total,attempt)/__dzUpdateDone(attempt)/__dzUpdateError(msg,attempt)
+     回调里带回 attempt，网页会忽略旧线路的迟到回调。旧版壳没有 cancelUpdate 时按原两参调用。）
    - DanZhaoNative.installUpdate()：用 FileProvider 拉起系统安装界面（下载完网页会自动调用；
      用户关掉安装界面后点「打开安装」也会再调用）。
    没有原生桥时（网页版/旧版壳）：网页用 XHR 下载并显示真实进度，完成后触发浏览器下载。 */
@@ -5047,6 +5230,38 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
   /* --- 更新下载进度 --- */
   function $(id){return document.getElementById(id);}
   var downloading=false,done=false,lastUpdate=null;
+  /* 下载多线路（国内优先）：version.json 只给一个 apk 地址时，以前就死等那一条，
+     国内连不上就一直 0%。现在从那个地址推出同一安装包的几条镜像线路，
+     一条失败或 15 秒没进度就自动换下一条，不用手动重试。 */
+  var mirrors=[],mirrorIdx=0,stallTimer=null,lastProgressAt=0,lastLoaded=-1,curXhr=null,attemptSeq=0,nativePhase=false;
+  function expandMirrors(url,out){
+    if(!url||typeof url!=="string"||url.indexOf("https://")!==0)return;
+    var m=url.match(/^https:\/\/(?:cdn|fastly|gcore|testingcf|quantil)\.jsdelivr\.net\/gh\/([^\/]+)\/([^@\/]+)@([^\/]+)\/(.+)$/);
+    if(m){
+      ["gcore","fastly","testingcf","cdn"].forEach(function(h){
+        out.push("https://"+h+".jsdelivr.net/gh/"+m[1]+"/"+m[2]+"@"+m[3]+"/"+m[4]);
+      });
+      if(/(^|\/)app\.apk$/.test(m[4]))out.push("https://danzhao-beikao.pages.dev/app.apk");
+      out.push("https://raw.githubusercontent.com/"+m[1]+"/"+m[2]+"/"+m[3]+"/"+m[4]);
+      return;
+    }
+    out.push(url);
+    if(url.indexOf("danzhao-beikao.pages.dev")!==-1&&/app\.apk/.test(url)){
+      ["gcore","fastly","testingcf","cdn"].forEach(function(h){
+        out.push("https://"+h+".jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk");
+      });
+    }else if(/app\.apk/.test(url)){
+      out.push("https://danzhao-beikao.pages.dev/app.apk");
+    }
+  }
+  function mirrorsFor(update){
+    var out=[];
+    if(update&&Array.isArray(update.apks))update.apks.forEach(function(u){expandMirrors(u,out);});
+    if(update)expandMirrors(update.apk,out);
+    var seen={},list=[];
+    out.forEach(function(u){if(!seen[u]){seen[u]=1;list.push(u);}});
+    return list;
+  }
   function fmtMB(n){return (n/1048576).toFixed(1);}
   function setProg(pct,loaded,total){
     var fill=$('updateProgFill'),pctEl=$('updateProgPct'),sub=$('updateProgSub');
@@ -5074,8 +5289,20 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
     var b=window.DanZhaoNative;
     return (b&&typeof b.downloadUpdate==='function')?b:null;
   }
+  function clearStall(){if(stallTimer){clearInterval(stallTimer);stallTimer=null;}}
+  function armStall(seq){
+    clearStall();
+    lastProgressAt=Date.now();lastLoaded=-1;
+    stallTimer=setInterval(function(){
+      if(!downloading||seq!==attemptSeq){clearStall();return;}
+      if(Date.now()-lastProgressAt>=15000){
+        clearStall();
+        nextMirror('这条线路 15 秒没动静，自动换下一条…');
+      }
+    },1000);
+  }
   function onDone(){
-    downloading=false;done=true;
+    downloading=false;done=true;clearStall();
     setProg(100,null,null);
     var b=nativeBridge();
     if(b&&typeof b.installUpdate==='function'){
@@ -5087,64 +5314,142 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
     }
   }
   function onError(msg){
-    downloading=false;done=false;
+    downloading=false;done=false;clearStall();
     var fill=$('updateProgFill');if(fill)fill.classList.remove('indet');
     setState('下载失败','重新下载',false,'稍后再说');
     var sub=$('updateProgSub');
-    if(sub)sub.textContent=(msg?String(msg)+'。':'')+'检查网络后点「重新下载」，账号和数据不会丢。';
+    if(sub)sub.textContent=(msg?String(msg)+'。':'')+'几条线路都试过了，检查网络后点「重新下载」会再轮一遍，也可以点下面「访问官网手动下载」，账号和数据不会丢。';
   }
-  window.__dzUpdateProgress=function(pct,loaded,total){if(downloading)setProg(pct,loaded,total);};
-  window.__dzUpdateDone=function(){if(downloading)onDone();};
-  window.__dzUpdateError=function(msg){if(downloading)onError(msg);};
+  function nextMirror(why){
+    if(!downloading)return;
+    if(curXhr){try{curXhr.abort();}catch(e){}curXhr=null;}
+    if(mirrorIdx+1<mirrors.length){
+      mirrorIdx++;
+      tryMirror(why);
+    }else{
+      onError(why&&why.indexOf('没动静')!==-1?'下载一直没进度':'网络连接失败');
+    }
+  }
+  function xhrDownload(url,seq,onOk){
+    try{
+      var xhr=new XMLHttpRequest();curXhr=xhr;
+      xhr.open('GET',url,true);
+      xhr.responseType='blob';
+      xhr.onprogress=function(ev){
+        if(seq!==attemptSeq)return;
+        if(ev.lengthComputable)setProg(ev.loaded/ev.total*100,ev.loaded,ev.total);
+        else setProg(null,ev.loaded,0);
+        if(ev.loaded>lastLoaded){lastLoaded=ev.loaded;lastProgressAt=Date.now();}
+      };
+      xhr.onload=function(){
+        if(seq!==attemptSeq)return;
+        curXhr=null;
+        if(xhr.status>=200&&xhr.status<300&&xhr.response&&xhr.response.size>10000)onOk(xhr.response);
+        else nextMirror('这条线路返回 '+xhr.status+'，自动换下一条…');
+      };
+      xhr.onerror=function(){if(seq===attemptSeq){curXhr=null;nextMirror('这条线路连不上，自动换下一条…');}};
+      xhr.ontimeout=function(){if(seq===attemptSeq){curXhr=null;nextMirror('这条线路超时，自动换下一条…');}};
+      xhr.send();
+    }catch(e){nextMirror('这条线路启动失败，自动换下一条…');}
+  }
+  function tryMirror(why){
+    var seq=++attemptSeq;
+    var url=mirrors[mirrorIdx];
+    nativePhase=false;
+    showProg();setProg(0,null,null);
+    setState('正在下载新版 '+((lastUpdate&&lastUpdate.version)||'')+'…（线路 '+(mirrorIdx+1)+'/'+mirrors.length+'）','下载中…',true,'后台下载');
+    var sub=$('updateProgSub');
+    if(sub)sub.textContent=(why?why+' ':'')+'下载就在这个框里进行，连不上会自动换线路，不用等系统下载框。';
+    armStall(seq);
+    var b=nativeBridge();
+    if(b&&typeof b.cancelUpdate==='function'){
+      /* 新版壳：可取消旧任务、回调带尝试编号，直接交给原生下载 */
+      try{
+        try{b.cancelUpdate();}catch(e){}
+        nativePhase=true;
+        b.downloadUpdate(url,'广西单招备考.apk',seq);
+      }catch(e){nativePhase=false;nextMirror('这条线路启动失败，自动换下一条…');}
+      return;
+    }
+    if(b){
+      /* 旧版壳：原生下载取消不了、回调也不带编号。先用可取消的网页下载把这条线路
+         探通（安装包只有几百 KB），探不通就换下一条、根本不启动原生任务；
+         探通了才把同一地址交给原生下载，此时只有一个原生任务在跑，
+         无编号回调只在这个阶段接受，不会被旧线路的迟到回调干扰。 */
+      xhrDownload(url,seq,function(){
+        if(seq!==attemptSeq||!downloading)return;
+        setProg(0,null,null);
+        var s2=$('updateProgSub');
+        if(s2)s2.textContent='这条线路已通，正在下载安装包，下载完自动弹出安装。';
+        armStall(seq);
+        try{nativePhase=true;b.downloadUpdate(url,'广西单招备考.apk');}
+        catch(e){nativePhase=false;nextMirror('这条线路启动失败，自动换下一条…');}
+      });
+      return;
+    }
+    /* 无原生桥兜底：XHR 真实进度下载，完成后浏览器保存 APK；失败/卡住换下一条线路 */
+    xhrDownload(url,seq,function(blob){
+      var u=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=u;a.download='广西单招备考.apk';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){try{URL.revokeObjectURL(u);}catch(e){}},60000);
+      onDone();
+      var s2=$('updateProgSub');
+      if(s2)s2.textContent='安装包已下载，点开下载好的「广西单招备考.apk」安装就行。';
+    });
+  }
+  window.__dzUpdateProgress=function(pct,loaded,total,seq){
+    if(!downloading)return;
+    if(seq!=null?seq!==attemptSeq:!nativePhase)return; /* 旧线路的迟到进度不算数 */
+    setProg(pct,loaded,total);
+    var cur=(loaded!=null&&loaded>0)?loaded:(pct||0);
+    if(cur>lastLoaded){lastLoaded=cur;lastProgressAt=Date.now();}
+  };
+  window.__dzUpdateDone=function(seq){if(downloading&&(seq!=null?seq===attemptSeq:nativePhase))onDone();};
+  window.__dzUpdateError=function(msg,seq){if(downloading&&(seq!=null?seq===attemptSeq:nativePhase))nextMirror('这条线路下载失败，自动换下一条…');};
   window.__dzUpdateDownloading=function(){return downloading;};
   window.__dzResetUpdateUI=function(){
     if(downloading)return;
     done=false;
     var p=$('updateProg');if(p)p.classList.add('hidden');
     setProg(0,null,null);
-    var sub=$('updateProgSub');if(sub)sub.textContent='下载就在这个框里进行，不用等系统下载框。';
+    var sub=$('updateProgSub');if(sub)sub.textContent='下载就在这个框里进行，连不上会自动换线路，不用等系统下载框。';
     setState('正在下载新版…','立即更新',false,'稍后再说');
   };
   window.__dzStartUpdate=function(update){
-    if(!update||!update.apk)return;
+    if(!update||(!update.apk&&!(update.apks&&update.apks.length)))return;
     lastUpdate=update;
     var b=nativeBridge();
     if(done&&b&&typeof b.installUpdate==='function'){try{b.installUpdate();}catch(e){}return;}
     if(downloading)return;
+    mirrors=mirrorsFor(update);mirrorIdx=0;
+    if(!mirrors.length){onError('没有可用的下载地址');return;}
     downloading=true;done=false;
-    showProg();setProg(0,null,null);
-    setState('正在下载新版 '+(update.version||'')+'…','下载中…',true,'后台下载');
-    if(b){
-      try{b.downloadUpdate(update.apk,'广西单招备考.apk');}
-      catch(e){onError('启动下载失败');}
-      return;
-    }
-    /* 无原生桥兜底：XHR 真实进度下载，完成后浏览器保存 APK */
-    try{
-      var xhr=new XMLHttpRequest();
-      xhr.open('GET',update.apk,true);
-      xhr.responseType='blob';
-      xhr.onprogress=function(ev){
-        if(ev.lengthComputable)setProg(ev.loaded/ev.total*100,ev.loaded,ev.total);
-        else setProg(null,ev.loaded,0);
-      };
-      xhr.onload=function(){
-        if(xhr.status>=200&&xhr.status<300&&xhr.response){
-          var url=URL.createObjectURL(xhr.response);
-          var a=document.createElement('a');
-          a.href=url;a.download='广西单招备考.apk';
-          document.body.appendChild(a);a.click();document.body.removeChild(a);
-          setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},60000);
-          onDone();
-          var sub=$('updateProgSub');
-          if(sub)sub.textContent='安装包已下载，点开下载好的「广西单招备考.apk」安装就行。';
-        }else onError('服务器返回 '+xhr.status);
-      };
-      xhr.onerror=function(){onError('网络连接失败');};
-      xhr.ontimeout=function(){onError('下载超时');};
-      xhr.send();
-    }catch(e){onError('启动下载失败');}
+    tryMirror('');
   };
+  /* 官网「下载安卓版」按钮：本站地址 6 秒连不上就自动换镜像线路，别在国内一直转圈 */
+  ['landingApk','apkBtn'].forEach(function(id){
+    var a=$(id);if(!a||navigator.userAgent.indexOf('DanZhaoApp')!==-1)return;
+    a.addEventListener('click',function(ev){
+      if(!window.fetch||location.protocol.indexOf('http')!==0)return;
+      ev.preventDefault();
+      var href=a.getAttribute('href')||'/app.apk';
+      var went=false;
+      function go(u){if(went)return;went=true;window.location.assign(u);}
+      var timer=setTimeout(function(){
+        go('https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk');
+      },6000);
+      fetch(href,{method:'HEAD',cache:'no-store'}).then(function(r){
+        clearTimeout(timer);
+        if(r.ok)go(href);
+        else go('https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk');
+      }).catch(function(){
+        clearTimeout(timer);
+        go('https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk');
+      });
+    });
+  });
 })();
 </script>
 <style>
