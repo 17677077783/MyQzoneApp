@@ -1,12 +1,12 @@
 {
-  "version": "0.6.6",
-  "versionCode": 23,
+  "version": "0.6.7",
+  "versionCode": 24,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@8283de5b3df70e2c386b71f0843b3e884f23af02/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@c11194c46078ee96914bc0e73affc49a1e93a4e7/danzhao/app.apk"
   ],
-  "sha256": "fca4ea1eea743424ecdce243587f54b6802f9341c7ac8085ce175ace0a00bdce",
+  "sha256": "22e96b23a170dba118600e6f4840102d402d12774530cdb5ca6a6874325a1cdd",
   "size": 398276,
-  "notes": "修复页面不能下滑和网络连接"
+  "notes": "修复页面下滑、网络和平板适配，下载文件名带版本号"
 }
