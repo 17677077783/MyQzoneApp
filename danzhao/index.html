@@ -260,6 +260,82 @@ nav button:active{transform:scale(.94)}
 .feedback .explbox{margin-top:10px}
 .wrongitem .explbox{margin:10px 0 4px}
 .reviewitem .explbox{margin-top:10px}
+
+/* 找回密码 / 安全问题 */
+.gatebox select,.card select{display:block;width:100%;margin-top:6px;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink);appearance:none;-webkit-appearance:none}
+.gatebox select:focus,.card select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,183,154,.22)}
+.card label.field{display:block;font-size:14px;font-weight:700;color:#cfe3dc;margin-top:14px}
+.card label.field input{display:block;width:100%;margin-top:6px;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)}
+.card label.field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,183,154,.22)}
+#secQWrap{margin-top:4px}
+#forgotWrap{text-align:right;margin-top:2px}
+.linkbtn{background:none;border:0;color:#3fd6b6;font-size:15px;font-weight:700;padding:8px 4px;min-height:44px}
+.linkbtn:active{filter:brightness(1.2)}
+.gatebox.recovering>label,.gatebox.recovering>#secQWrap,.gatebox.recovering>#authErr,.gatebox.recovering>#authMain,.gatebox.recovering>#authSwitch,.gatebox.recovering>#forgotWrap,.gatebox.recovering>.note{display:none!important}
+#recoveryPanel{margin-top:6px}
+#recoveryPanel .recq{font-size:16.5px;font-weight:700;line-height:1.6;background:rgba(29,183,154,.12);border:1px solid rgba(53,201,171,.4);border-radius:13px;padding:12px 14px;margin:14px 0 0}
+.codebox{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.codebox code{flex:1;min-width:0;display:flex;align-items:center;word-break:break-all;background:#0e1512;border:1.5px dashed rgba(53,201,171,.55);border-radius:13px;padding:12px 14px;font-size:16px;font-weight:700;color:#eafff8;-webkit-user-select:text;user-select:text}
+.codebox button{flex:none;width:auto;padding:12px 18px}
+#mySecSave{margin-top:16px}
+
+/* 平板大屏适配（≥768px）：内容居中放宽、双列、字号略放大；手机布局不变 */
+@media(min-width:768px){
+  .wrap{max-width:900px;padding:28px 28px 16px}
+  body{font-size:16.5px}
+  .hero{padding:30px 32px}
+  .hero h1{font-size:38px}
+  .hero .sub{font-size:16px}
+  .count .big{min-width:140px;padding:18px 22px}
+  .count .big b{font-size:48px}
+  .count .info{font-size:16px}
+  .card{padding:26px 28px;margin-top:20px}
+  .card h2{font-size:21px}
+  .muted{font-size:15px}
+  /* 首页卡片双列：今日任务与我的进度并排 */
+  #view-today{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  #view-today .hero{grid-column:1/-1}
+  #view-today>#dlNote{grid-column:1/-1;margin-top:0}
+  #view-today .card{margin-top:0}
+  #view-today .grid{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{padding:18px 12px}
+  .stat b{font-size:27px}
+  /* 科目/模式入口多列平铺 */
+  .chips{gap:12px}
+  .chip{padding:12px 20px;font-size:16px;min-height:48px}
+  #subjChips .chip{flex:1 1 30%;text-align:center}
+  /* 答题区：题干更大、选项间距加大 */
+  .qtext{font-size:21px;line-height:1.75}
+  .opts{gap:14px;margin-top:22px}
+  .opt{padding:18px 20px;font-size:18px;border-radius:18px}
+  .opt .k{width:32px;height:32px;font-size:15.5px}
+  .feedback{padding:18px 20px;font-size:16px}
+  .material{font-size:17px;padding:20px}
+  .btn{padding:15px 20px;font-size:17px}
+  .task{font-size:17px;padding:15px 2px}
+  .subjrow{font-size:16px;padding:14px 2px}
+  table{font-size:15.5px}
+  td,th{padding:12px 8px}
+  .acard{grid-template-columns:repeat(10,1fr);gap:9px}
+  .acard button{padding:12px 0;font-size:15px;min-height:48px}
+  .examhead{padding:16px 20px}
+  .examhead .time{font-size:28px}
+  .scorehero{padding:34px 28px}
+  .scorehero .total{font-size:68px}
+  .gatebox{max-width:480px;padding:36px 32px}
+  .gatebox h1{font-size:29px}
+  .modal .box{max-width:480px;padding:28px}
+  nav button{font-size:13px;min-height:60px}
+  nav button .ic svg{width:26px;height:26px}
+  .rankrow{padding:14px 12px}
+  .rankname{font-size:16.5px}
+  .myhead .avatar{width:62px;height:62px;font-size:27px}
+}
+@media(min-width:768px) and (orientation:landscape){
+  .wrap{max-width:960px}
+  .hero{padding:26px 32px}
+}
 </style>
 </head>
 <body>
@@ -271,9 +347,39 @@ nav button:active{transform:scale(.94)}
     <label>用户名<input id="authUser" type="text" autocomplete="username" maxlength="16" placeholder="2—16位，字母、数字、下划线"></label>
     <label>密码<input id="authPw" type="password" autocomplete="current-password" placeholder="至少6位"></label>
     <label id="authPw2Wrap">确认密码<input id="authPw2" type="password" autocomplete="new-password" placeholder="再输入一次密码"></label>
+    <div id="secQWrap">
+      <label>安全问题（可选，忘记密码时用）<select id="secQSel">
+        <option value="">暂不设置</option>
+        <option value="你的出生地是哪里？">你的出生地是哪里？</option>
+        <option value="你小学的名字是？">你小学的名字是？</option>
+        <option value="你最喜欢的食物是？">你最喜欢的食物是？</option>
+        <option value="__custom__">自定义问题</option>
+      </select></label>
+      <label id="secQCustomWrap" class="hidden">自定义问题<input id="secQCustom" type="text" maxlength="50" placeholder="写一个只有你知道答案的问题"></label>
+      <label id="secAWrap" class="hidden">安全问题答案<input id="secA" type="text" maxlength="50" placeholder="记住这个答案，找回密码时要填"></label>
+      <p class="note">建议设置：以后忘记密码时，答对安全问题就能拿到找回凭证码。也可以注册后在「我的」页再设置。</p>
+    </div>
     <p class="autherr" id="authErr"></p>
     <button class="btn" id="authMain">注册并开始学习</button>
     <button class="btn ghost" id="authSwitch">已有账号？去登录</button>
+    <div id="forgotWrap" class="hidden"><button type="button" class="linkbtn" id="forgotBtn">忘记密码？</button></div>
+    <div id="recoveryPanel" class="hidden">
+      <p class="muted">输入用户名，回答你设置的安全问题。答对后会生成一串找回凭证码，把它发给奶龙，奶龙帮你重置密码。</p>
+      <label>用户名<input id="recUser" type="text" autocomplete="username" maxlength="16" placeholder="你注册时的用户名"></label>
+      <button class="btn ghost" id="recLookup">查询安全问题</button>
+      <div id="recQArea" class="hidden">
+        <p class="recq" id="recQuestion"></p>
+        <label>你的答案<input id="recAnswer" type="text" maxlength="50" placeholder="输入安全问题的答案"></label>
+        <button class="btn" id="recVerify">验证答案</button>
+      </div>
+      <p class="autherr" id="recMsg"></p>
+      <div id="recCodeArea" class="hidden">
+        <p class="muted">✅ 验证通过，这是你的找回凭证码：</p>
+        <div class="codebox"><code id="recCode"></code><button class="btn small" id="recCopy">复制</button></div>
+        <p class="note">把这个凭证码发给奶龙，奶龙帮你重置密码。重置后用新密码登录，刷题进度不会丢。</p>
+      </div>
+      <button class="btn ghost" id="recBack">返回登录</button>
+    </div>
     <p class="note">账号数据（刷题、错题、模拟成绩、打卡）会自动同步到云端，换手机登录同一个账号就能恢复；本机也留一份，没网照样刷，联网后自动补同步。排行榜会上传用户名和每天刷题数、答对数；打开软件时还会发送匿名计数。旧本地账号：字母用户名用原密码登录会自动升级迁移；中文用户名或密码不足6位的，先用旧账号登录，再退出注册一个字母用户名（密码6位以上），本地数据会自动迁移到新账号。</p>
   </div>
 </div>
@@ -520,7 +626,26 @@ nav button:active{transform:scale(.94)}
       <button class="btn ghost" id="refreshBankBtn" style="padding:12px 4px;font-size:15px">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn" style="padding:12px 4px;font-size:15px">检查更新</button>
     </div>
-    <p class="note" id="appVersion">当前版本 0.5.0</p>
+    <p class="note" id="appVersion">当前版本 0.5.1</p>
+    <div class="row"><button class="btn amber" id="shareAppBtn">分享软件给同学</button></div>
+    <p class="note">把网页版和安卓版下载链接发给同学，对方打开就能刷题。</p>
+    <textarea id="shareTextBox" class="hidden" readonly rows="4" style="width:100%;margin-top:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)"></textarea>
+  </div>
+
+  <div class="card" id="secCard">
+    <h2>找回密码 · 安全问题</h2>
+    <p class="muted" id="mySecStatus">正在查询设置状态…</p>
+    <label class="field">安全问题<select id="mySecQSel">
+      <option value="">请选择安全问题</option>
+      <option value="你的出生地是哪里？">你的出生地是哪里？</option>
+      <option value="你小学的名字是？">你小学的名字是？</option>
+      <option value="你最喜欢的食物是？">你最喜欢的食物是？</option>
+      <option value="__custom__">自定义问题</option>
+    </select></label>
+    <label class="field hidden" id="mySecQCustomWrap">自定义问题<input id="mySecQCustom" type="text" maxlength="50" placeholder="写一个只有你知道答案的问题"></label>
+    <label class="field">安全问题答案<input id="mySecA" type="text" maxlength="50" placeholder="输入答案（修改时重新填写）"></label>
+    <button class="btn" id="mySecSave">保存安全问题</button>
+    <p class="note">忘记密码时，在登录页点「忘记密码？」，答对这个问题就能拿到找回凭证码，发给奶龙即可重置密码。答案只保存加密后的哈希，不存原文。</p>
   </div>
 
   <div class="card">
@@ -1087,8 +1212,8 @@ if($("dNext"))$("dNext").addEventListener("click",function(){
 if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
-/* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.0） ---------- */
-var APP_VERSION="0.5.0";
+/* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
+var APP_VERSION="0.5.1";
 var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var bridge=window.__dzBridge||null;
@@ -1510,6 +1635,10 @@ function handleAuth(ev){
   if(mode==="register"){
     if(password.length<6){authError("密码至少6位（云端账号要求）。");return;}
     if(password!==$("authPw2").value){authError("两次输入的密码不一样，再检查一下。");return;}
+    if($("secQSel")&&$("secQSel").value){
+      if(!secQuestionOf("secQSel","secQCustom")){authError("先写下你的自定义安全问题，或者改选上面的问题。");return;}
+      if(!$("secA").value.trim()){authError("填了安全问题就要填答案，找回密码时要用；不想设置就选「暂不设置」。");return;}
+    }
   }else if(password.length<4){authError("密码至少4位。");return;}
   setAuthBusy(true);
   var done=function(){setAuthBusy(false);};
@@ -1530,13 +1659,13 @@ function handleAuth(ev){
     cloudSignup(username,password).then(function(res){
       if(res.ok&&res.data&&res.data.access_token){
         return enterCloudUser(sessionFromAuth(res.data,username),password,true,
-          "注册成功，数据已同步到云端 🎉");
+          "注册成功，数据已同步到云端 🎉").then(function(){return maybeSaveRecoveryOnRegister(username);});
       }
       /* 用户名已注册时 Supabase 可能不返回令牌：试着用这个密码登录 */
       return cloudLogin(username,password).then(function(loginRes){
         if(loginRes.ok&&loginRes.data&&loginRes.data.access_token){
           return enterCloudUser(sessionFromAuth(loginRes.data,username),password,true,
-            "这个用户名已开通云端，已为你登录并同步");
+            "这个用户名已开通云端，已为你登录并同步").then(function(){return maybeSaveRecoveryOnRegister(username);});
         }
         authError("这个用户名已经注册过了，密码不对就换一个名字，或者去登录。");
       });
@@ -1585,6 +1714,290 @@ if(bridge){
     setSyncStatus("idle");
   },true);
 }
+
+
+/* ---------- 找回密码：安全问题（0.5.1） ---------- */
+/* SHA-256（纯 JS，保证离线/本地文件环境也能算；答案只存哈希不存原文） */
+function sha256Hex(ascii){
+  if(/[^\x00-\xff]/.test(ascii))ascii=unescape(encodeURIComponent(ascii));
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var maxWord=Math.pow(2,32),result="",words=[],bitLen=ascii.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[],k=sha256Hex.k=sha256Hex.k||[];
+  var primeCounter=k.length,isComposite={};
+  for(var candidate=2;primeCounter<64;candidate++){
+    if(!isComposite[candidate]){
+      for(var i=0;i<313;i+=candidate)isComposite[i]=candidate;
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii+="\x80";
+  while(ascii.length%64-56)ascii+="\x00";
+  for(var i=0;i<ascii.length;i++){
+    var j=ascii.charCodeAt(i);
+    words[i>>2]|=j<<((3-i)%4)*8;
+  }
+  words[words.length]=(bitLen/maxWord)|0;
+  words[words.length]=bitLen;
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16),oldHash=hash;
+    hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var temp1=hash[7]
+        +(rr(e,6)^rr(e,11)^rr(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]
+          +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+          +w[i-7]
+          +(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))
+        +((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(var i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(var i=0;i<8;i++){
+    for(var j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=((b<16)?"0":"")+b.toString(16);
+    }
+  }
+  return result;
+}
+function answerHash(answer){return sha256Hex(String(answer||"").trim());}
+function secQuestionOf(selId,customId){
+  var sel=$(selId);if(!sel||!sel.value)return "";
+  if(sel.value==="__custom__"){var c=$(customId);return c?c.value.trim():"";}
+  return sel.value;
+}
+function syncSecFields(selId,customWrapId,answerWrapId){
+  var sel=$(selId);if(!sel)return;
+  var cw=$(customWrapId);if(cw)cw.classList.toggle("hidden",sel.value!=="__custom__");
+  if(answerWrapId){var aw=$(answerWrapId);if(aw)aw.classList.toggle("hidden",!sel.value);}
+}
+function fetchRecovery(username){
+  return fetchT(SB+"/rest/v1/recovery?select=username,question&username=eq."
+    +encodeURIComponent(username),{headers:sbHeaders(),cache:"no-store"},10000)
+  .then(function(r){if(!r.ok)throw new Error("recovery-"+r.status);return r.json();})
+  .then(function(rows){return rows&&rows.length?rows[0]:null;});
+}
+function verifyRecoveryAnswer(username,answer){
+  var h=answerHash(answer);
+  return fetchT(SB+"/rest/v1/recovery?select=username&username=eq."
+    +encodeURIComponent(username)+"&answer_hash=eq."+h,
+    {headers:sbHeaders(),cache:"no-store"},10000)
+  .then(function(r){if(!r.ok)throw new Error("recovery-verify-"+r.status);return r.json();})
+  .then(function(rows){return rows&&rows.length?h:null;});
+}
+function saveRecovery(username,question,answer){
+  return fetchT(SB+"/rest/v1/recovery?on_conflict=username",{
+    method:"POST",
+    headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),
+    body:JSON.stringify({username:username,question:question,
+      answer_hash:answerHash(answer),updated_at:new Date().toISOString()})
+  },10000).then(function(r){if(!r.ok)throw new Error("recovery-save-"+r.status);return true;});
+}
+/* 注册成功后保存注册时填的安全问题（可选） */
+function maybeSaveRecoveryOnRegister(username){
+  var q=secQuestionOf("secQSel","secQCustom");
+  var a=$("secA")?$("secA").value.trim():"";
+  if(!q||!a)return Promise.resolve(false);
+  return saveRecovery(username,q,a).then(function(){
+    toast("注册成功，安全问题已保存，忘记密码时可以找回 🎉");
+    return true;
+  }).catch(function(){
+    toast("账号已注册，但安全问题没保存上（可能没网），请到「我的」页重新设置");
+    return false;
+  });
+}
+function syncAuthExtras(){
+  var reg=bridge?bridge.mode()==="register":!($("authPw2Wrap")&&$("authPw2Wrap").classList.contains("hidden"));
+  var sw=$("secQWrap");if(sw)sw.classList.toggle("hidden",!reg);
+  var fw=$("forgotWrap");if(fw)fw.classList.toggle("hidden",reg);
+}
+if($("secQSel"))$("secQSel").addEventListener("change",function(){syncSecFields("secQSel","secQCustomWrap","secAWrap");});
+if($("mySecQSel"))$("mySecQSel").addEventListener("change",function(){syncSecFields("mySecQSel","mySecQCustomWrap",null);});
+if($("authSwitch"))$("authSwitch").addEventListener("click",function(){setTimeout(syncAuthExtras,0);});
+syncAuthExtras();setInterval(syncAuthExtras,800);
+
+/* 忘记密码流程 */
+var recState=null,gateTitleBak="",gateSubBak="";
+function recMsg(msg){var e=$("recMsg");if(e)e.textContent=msg||"";}
+function openRecovery(){
+  var box=document.querySelector(".gatebox");if(!box)return;
+  gateTitleBak=$("gateTitle").textContent;gateSubBak=$("gateSub").textContent;
+  $("gateTitle").textContent="找回密码";
+  $("gateSub").textContent="答对安全问题，拿到找回凭证码发给奶龙，奶龙帮你重置密码。";
+  box.classList.add("recovering");
+  $("recoveryPanel").classList.remove("hidden");
+  var u=$("authUser").value.trim();if(u)$("recUser").value=u;
+  recState=null;$("recQArea").classList.add("hidden");$("recCodeArea").classList.add("hidden");
+  $("recAnswer").value="";recMsg(navigator.onLine===false?"找回密码需要联网，请连上网络后再试。":"");
+  setTimeout(function(){$("recUser").focus();},50);
+}
+function closeRecovery(){
+  var box=document.querySelector(".gatebox");if(!box)return;
+  box.classList.remove("recovering");
+  $("recoveryPanel").classList.add("hidden");
+  if(gateTitleBak)$("gateTitle").textContent=gateTitleBak;
+  if(gateSubBak)$("gateSub").textContent=gateSubBak;
+  syncAuthExtras();
+}
+if($("forgotBtn"))$("forgotBtn").addEventListener("click",openRecovery);
+if($("recBack"))$("recBack").addEventListener("click",closeRecovery);
+if($("recLookup"))$("recLookup").addEventListener("click",function(){
+  var username=$("recUser").value.trim();
+  recState=null;$("recQArea").classList.add("hidden");$("recCodeArea").classList.add("hidden");
+  if(!username){recMsg("先输入你的用户名。");return;}
+  if(navigator.onLine===false){recMsg("找回密码需要联网，请连上网络后再试。");return;}
+  var btn=$("recLookup");btn.disabled=true;btn.textContent="正在查询…";recMsg("");
+  fetchRecovery(username).then(function(row){
+    btn.disabled=false;btn.textContent="查询安全问题";
+    if(!row||!row.question){
+      recMsg("这个账号还没设置安全问题。请联系奶龙，并把用户名「"+username+"」发给奶龙，奶龙帮你处理。");
+      return;
+    }
+    recState={username:username,question:row.question};
+    $("recQuestion").textContent="安全问题："+row.question;
+    $("recQArea").classList.remove("hidden");
+    setTimeout(function(){$("recAnswer").focus();},50);
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="查询安全问题";
+    recMsg("查询失败，找回密码需要联网，请检查网络后重试。");
+  });
+});
+if($("recVerify"))$("recVerify").addEventListener("click",function(){
+  if(!recState){recMsg("先输入用户名，查询你的安全问题。");return;}
+  var ans=$("recAnswer").value.trim();
+  if(!ans){recMsg("先输入安全问题的答案。");return;}
+  if(navigator.onLine===false){recMsg("找回密码需要联网，请连上网络后再试。");return;}
+  var btn=$("recVerify");btn.disabled=true;btn.textContent="正在验证…";recMsg("");
+  verifyRecoveryAnswer(recState.username,ans).then(function(h){
+    btn.disabled=false;btn.textContent="验证答案";
+    if(!h){
+      $("recCodeArea").classList.add("hidden");
+      recMsg("答案不对，再想想后重试。实在想不起来，就联系奶龙并提供用户名「"+recState.username+"」。");
+      return;
+    }
+    var d=new Date(),dateStr=""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+    var code=recState.username+"-"+dateStr+"-"+h.slice(0,8);
+    $("recCode").textContent=code;
+    $("recCodeArea").classList.remove("hidden");
+    recMsg("");
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="验证答案";
+    recMsg("验证失败，找回密码需要联网，请检查网络后重试。");
+  });
+});
+if($("recCopy"))$("recCopy").addEventListener("click",function(){
+  var code=$("recCode").textContent;
+  function done(){toast("凭证码已复制，把它发给奶龙就行 ✅");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){fallbackCopy();});
+  }else fallbackCopy();
+  function fallbackCopy(){
+    var ta=document.createElement("textarea");ta.value=code;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){toast("复制失败，请长按凭证码手动复制");}
+    document.body.removeChild(ta);
+  }
+});
+["recUser","recAnswer"].forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.addEventListener("keydown",function(e){
+    if(e.key!=="Enter")return;
+    if(id==="recUser")$("recLookup").click();else $("recVerify").click();
+  });
+});
+
+/* 「我的」页设置/修改安全问题 */
+var mySecUser=null,mySecLoading=false;
+function refreshMySec(force){
+  var user=currentUser();var st=$("mySecStatus");if(!st)return;
+  if(!user){mySecUser=null;st.textContent="登录后可以在这里设置安全问题，忘记密码时用来找回。";return;}
+  if(!force&&mySecUser===user)return;
+  if(mySecLoading)return;
+  mySecUser=user;mySecLoading=true;
+  st.textContent="正在查询设置状态…";
+  fetchRecovery(user).then(function(row){
+    mySecLoading=false;
+    if(currentUser()!==user)return;
+    if(row&&row.question){
+      st.textContent="已设置安全问题：「"+row.question+"」要修改就重新选问题、填新答案，再点保存。";
+      var sel=$("mySecQSel"),matched=false;
+      for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===row.question){sel.value=row.question;matched=true;break;}
+      if(!matched){sel.value="__custom__";$("mySecQCustom").value=row.question;}
+      syncSecFields("mySecQSel","mySecQCustomWrap",null);
+    }else{
+      st.textContent="还没设置安全问题。设置后忘记密码时，在登录页点「忘记密码？」答对问题就能找回。";
+    }
+  }).catch(function(){
+    mySecLoading=false;
+    if(currentUser()!==user)return;
+    st.textContent=navigator.onLine===false
+      ?"当前离线，查不到设置状态；联网后打开「我的」页再看，也可以联网后直接填写保存。"
+      :"暂时查不到设置状态（可能没网），联网后打开「我的」页再看；也可以直接填写保存。";
+  });
+}
+setInterval(function(){refreshMySec(false);},2000);
+document.querySelectorAll('#tabbar button[data-view="my"]').forEach(function(b){
+  b.addEventListener("click",function(){setTimeout(function(){refreshMySec(true);},50);});
+});
+if($("mySecSave"))$("mySecSave").addEventListener("click",function(){
+  var user=currentUser();
+  if(!user){toast("请先登录再设置安全问题");return;}
+  var q=secQuestionOf("mySecQSel","mySecQCustom");
+  var a=$("mySecA").value.trim();
+  if(!q){toast($("mySecQSel").value==="__custom__"?"先写下你的自定义问题":"先选择一个安全问题");return;}
+  if(!a){toast("先填写安全问题的答案");return;}
+  if(navigator.onLine===false){toast("设置安全问题需要联网，请连上网络后再保存");return;}
+  var btn=$("mySecSave");btn.disabled=true;btn.textContent="正在保存…";
+  saveRecovery(user,q,a).then(function(){
+    btn.disabled=false;btn.textContent="保存安全问题";
+    $("mySecA").value="";
+    toast("安全问题已保存 ✅ 忘记密码时可以找回");
+    refreshMySec(true);
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="保存安全问题";
+    toast("保存失败，请检查网络后重试");
+  });
+});
+
+
+/* 分享软件：优先系统分享，不支持（含 APK WebView）时复制文案兜底 */
+var SHARE_TEXT="单招备考：广西单招职业适应性测试刷题软件，网页版直接用：https://danzhao-beikao.netlify.app/ 安卓版下载：https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/app.apk";
+function copyShareText(){
+  function ok(){toast("分享文案已复制，粘贴发给同学就行 ✅");}
+  function manual(){
+    var box=$("shareTextBox");
+    if(box){box.value=SHARE_TEXT;box.classList.remove("hidden");box.focus();box.select();}
+    toast("自动复制没成功，长按下面文案手动复制");
+  }
+  function legacy(){
+    var ta=document.createElement("textarea");ta.value=SHARE_TEXT;
+    ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{ta.setSelectionRange(0,ta.value.length);}catch(e){}
+    var done=false;
+    try{done=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+    if(done)ok();else manual();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    navigator.clipboard.writeText(SHARE_TEXT).then(ok).catch(legacy);
+  }else legacy();
+}
+if($("shareAppBtn"))$("shareAppBtn").addEventListener("click",function(){
+  if(navigator.share){
+    navigator.share({title:"单招备考",text:SHARE_TEXT}).catch(function(e){
+      if(e&&e.name==="AbortError")return; /* 用户自己取消，不打扰 */
+      copyShareText();
+    });
+  }else copyShareText();
+});
 
 /* ---------- 软件自动更新检查（仅 APK 内） ---------- */
 function cmpVer(a,b){
