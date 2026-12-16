@@ -4,9 +4,9 @@
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@9c9f41b46366138b3bc9fcf167d0bba6a6b9bead/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@805c257f26985c57efd6172ce69550da7d28c90c/danzhao/app.apk"
   ],
-  "sha256": "b0e73c1ff790845b3f50d79396f880afe551e68ceddc95b84b58096a000b80dc",
-  "size": 394180,
-  "notes": "安全修复、选项打乱、排版优化"
+  "sha256": "03dbce249eee525c9e365b0a7923f70753669b51d4d4fda926d0eb7ff7bac8e8",
+  "size": 398276,
+  "notes": "安全修复、选项打乱、统计与排版优化"
 }
