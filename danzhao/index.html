@@ -426,7 +426,7 @@ input,select,textarea{outline:none}
     <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
     <button class="landing-btn enter" id="landingEnter" type="button">进入网页版刷题<small>不用下载，打开就能刷</small></button>
     <button class="landing-login" id="landingLogin" type="button">已有账号？登录同步进度</button>
-    <p class="landing-note">当前版本 0.5.3 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
+    <p class="landing-note">当前版本 0.5.4 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
 </div>
 <div class="gate" id="authGate">
@@ -727,7 +727,7 @@ input,select,textarea{outline:none}
       <button class="btn ghost" id="refreshBankBtn" style="padding:12px 4px;font-size:15px">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn" style="padding:12px 4px;font-size:15px">检查更新</button>
     </div>
-    <p class="note" id="appVersion">当前版本 0.5.3</p>
+    <p class="note" id="appVersion">当前版本 0.5.4</p>
     <div class="row"><button class="btn amber" id="shareAppBtn">分享软件给同学</button></div>
     <p class="note">只发一个链接，对方打开就能刷，安卓版在首页里面下载。</p>
     <textarea id="shareTextBox" class="hidden" readonly rows="4" style="width:100%;margin-top:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)"></textarea>
@@ -1290,7 +1290,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.5.3";
+var APP_VERSION="0.5.4";
 var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
@@ -2365,6 +2365,9 @@ cloudInit();
 @keyframes dzSwipeInPrev{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
 .dz-swipe-next{animation:dzSwipeInNext .22s ease-out}
 .dz-swipe-prev{animation:dzSwipeInPrev .22s ease-out}
+/* 横滑交给 JS 判定，上下滚动仍走原生；不加这条浏览器会抢走手势并取消 touchend */
+body{touch-action:pan-y pinch-zoom}
+input,select,textarea{touch-action:auto}
 @media (prefers-reduced-motion:reduce){.dz-swipe-next,.dz-swipe-prev{animation:none}}
 </style>
 
@@ -2433,11 +2436,11 @@ body{padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--botto
 </style>
 <script>
 /* 左右滑动切换底部主页面（今日/刷题/试卷/错题/排行/计划/我的，按底部栏顺序）
-   横向距离够、且明显是横滑才切换；上下滚动和点按不受影响。
-   答题进行中（刷题/每日试卷/整卷考试）、弹窗打开、登录页时不切换。 */
+   横向位移 >40px 且大于纵向 1.2 倍即切换；上下滚动和点按不受影响。
+   刷题/每日试卷答题页也允许切换；整卷模拟进行中、弹窗、登录页、落地页时不切换。 */
 (function(){
 "use strict";
-var startX=0,startY=0,startT=0,tracking=false,suppressClickUntil=0;
+var startX=0,startY=0,lastX=0,lastY=0,tracking=false,suppressClickUntil=0,internalNavClick=false;
 function visible(el){
   if(!el||el.classList.contains("hidden"))return false;
   var st=window.getComputedStyle(el);
@@ -2445,11 +2448,11 @@ function visible(el){
 }
 function blocked(){
   if(visible(document.getElementById("authGate")))return true;
+  if(visible(document.getElementById("landing")))return true;
   var modals=document.querySelectorAll(".modal");
   for(var i=0;i<modals.length;i++){if(visible(modals[i]))return true;}
-  /* 答题进行中不切换 */
-  var playIds=["quizPlay","dailyPlay","examPlay"];
-  for(var j=0;j<playIds.length;j++){if(visible(document.getElementById(playIds[j])))return true;}
+  /* 只有整卷模拟进行中不切换，普通答题页可以滑 */
+  if(visible(document.getElementById("examPlay")))return true;
   return false;
 }
 function inNoSwipeZone(target){
@@ -2466,27 +2469,14 @@ function inNoSwipeZone(target){
   }
   return false;
 }
-document.addEventListener("touchstart",function(e){
-  tracking=false;
-  if(e.touches.length!==1)return;
-  var t=e.touches[0];
-  /* 避开屏幕左右边缘的系统返回手势 */
-  if(t.clientX<20||t.clientX>window.innerWidth-20)return;
-  if(inNoSwipeZone(e.target))return;
-  startX=t.clientX;startY=t.clientY;startT=Date.now();tracking=true;
-},{passive:true});
-document.addEventListener("touchcancel",function(){tracking=false;},{passive:true});
-document.addEventListener("touchend",function(e){
-  if(!tracking)return;
-  tracking=false;
-  if(e.changedTouches.length!==1)return;
-  var t=e.changedTouches[0];
-  var dx=t.clientX-startX,dy=t.clientY-startY,dt=Date.now()-startT;
+function finishSwipe(endX,endY){
+  var dx=endX-startX,dy=endY-startY;
   var adx=Math.abs(dx),ady=Math.abs(dy);
-  /* 明显横滑后，拦住随之而来的误触点击，避免滑过选项时把选项点上 */
-  if(adx>=32&&adx>ady*1.4)suppressClickUntil=Date.now()+450;
-  /* 距离不够、不是明显横滑、或滑得太慢，都不切换 */
-  if(adx<64||adx<ady*1.7||dt>1000)return;
+  /* 横向位移 >40px 且大于纵向 1.2 倍即切换，不限滑动快慢 */
+  if(adx<=40||adx<=ady*1.2)return;
+  /* 明显横滑后，拦住随之而来的误触点击，避免滑过选项时把选项点上。
+     注意：必须放行下面程序触发的底部栏点击，否则切换会被自己的拦截吞掉。 */
+  suppressClickUntil=Date.now()+450;
   if(blocked())return;
   var tabs=Array.prototype.slice.call(document.querySelectorAll("#tabbar button[data-view]"));
   if(!tabs.length)return;
@@ -2502,7 +2492,8 @@ document.addEventListener("touchend",function(e){
   if(!visible(document.getElementById("view-"+order[cur])))return;
   var next=cur+(dx<0?1:-1); /* 左滑去下一页，右滑回上一页 */
   if(next<0||next>=tabs.length)return;
-  tabs[next].click();
+  internalNavClick=true;
+  try{tabs[next].click();}finally{internalNavClick=false;}
   suppressClickUntil=Date.now()+450;
   var sec=document.getElementById("view-"+order[next]);
   if(sec){
@@ -2514,8 +2505,38 @@ document.addEventListener("touchend",function(e){
       sec.classList.remove(cls);sec.removeEventListener("animationend",h);
     });
   }
+}
+document.addEventListener("touchstart",function(e){
+  tracking=false;
+  if(e.touches.length!==1)return;
+  var t=e.touches[0];
+  /* 避开屏幕左右最边缘的系统返回手势 */
+  if(t.clientX<12||t.clientX>window.innerWidth-12)return;
+  if(inNoSwipeZone(e.target))return;
+  startX=lastX=t.clientX;startY=lastY=t.clientY;tracking=true;
+},{passive:true});
+document.addEventListener("touchmove",function(e){
+  if(!tracking||e.touches.length!==1)return;
+  lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!tracking)return;
+  tracking=false;
+  if(e.changedTouches.length>=1){
+    finishSwipe(e.changedTouches[0].clientX,e.changedTouches[0].clientY);
+  }else{
+    finishSwipe(lastX,lastY);
+  }
+},{passive:true});
+document.addEventListener("touchcancel",function(){
+  if(!tracking)return;
+  tracking=false;
+  /* 浏览器/系统中途取消手势时，用最后记录的位置判定，避免滑了没反应 */
+  finishSwipe(lastX,lastY);
 },{passive:true});
 document.addEventListener("click",function(e){
+  if(internalNavClick)return;
+  if(e.target&&e.target.closest&&e.target.closest("#tabbar"))return;
   if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
 },true);
 window.__dzSwipeNav=true;
