@@ -626,7 +626,7 @@ nav button:active{transform:scale(.94)}
       <button class="btn ghost" id="refreshBankBtn" style="padding:12px 4px;font-size:15px">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn" style="padding:12px 4px;font-size:15px">检查更新</button>
     </div>
-    <p class="note" id="appVersion">当前版本 0.5.1</p>
+    <p class="note" id="appVersion">当前版本 0.5.2</p>
     <div class="row"><button class="btn amber" id="shareAppBtn">分享软件给同学</button></div>
     <p class="note">把网页版和安卓版下载链接发给同学，对方打开就能刷题。</p>
     <textarea id="shareTextBox" class="hidden" readonly rows="4" style="width:100%;margin-top:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)"></textarea>
@@ -1213,7 +1213,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.5.1";
+var APP_VERSION="0.5.2";
 var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var bridge=window.__dzBridge||null;
@@ -1968,7 +1968,7 @@ if($("mySecSave"))$("mySecSave").addEventListener("click",function(){
 
 
 /* 分享软件：优先系统分享，不支持（含 APK WebView）时复制文案兜底 */
-var SHARE_TEXT="单招备考：广西单招职业适应性测试刷题软件，网页版直接用：https://danzhao-beikao.netlify.app/ 安卓版下载：https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/app.apk";
+var SHARE_TEXT="单招备考：广西单招职业适应性测试刷题软件，网页版直接用：https://danzhao-beikao.netlify.app/ 安卓版下载：https://danzhao-beikao.netlify.app/app.apk";
 function copyShareText(){
   function ok(){toast("分享文案已复制，粘贴发给同学就行 ✅");}
   function manual(){
@@ -2036,7 +2036,7 @@ function checkUpdate(manual){
   });
 }
 if($("updateNowBtn"))$("updateNowBtn").addEventListener("click",function(){
-  if(pendingUpdate)window.location.href=pendingUpdate.apk;
+  if(pendingUpdate)window.location.assign(pendingUpdate.apk);
 });
 if($("updateLaterBtn"))$("updateLaterBtn").addEventListener("click",function(){
   if(pendingUpdate)save(UPDATE_DISMISS_KEY,{date:dayStr(),version:pendingUpdate.version});
