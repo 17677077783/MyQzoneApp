@@ -426,7 +426,7 @@ input,select,textarea{outline:none}
     <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
     <button class="landing-btn enter" id="landingEnter" type="button">进入网页版刷题<small>不用下载，打开就能刷</small></button>
     <button class="landing-login" id="landingLogin" type="button">已有账号？登录同步进度</button>
-    <p class="landing-note">当前版本 0.5.5 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
+    <p class="landing-note">当前版本 0.5.6 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
 </div>
 <div class="gate" id="authGate">
@@ -740,7 +740,7 @@ input,select,textarea{outline:none}
       <button class="btn ghost" id="refreshBankBtn" style="padding:12px 4px;font-size:15px">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn" style="padding:12px 4px;font-size:15px">检查更新</button>
     </div>
-    <p class="note" id="appVersion">当前版本 0.5.5</p>
+    <p class="note" id="appVersion">当前版本 0.5.6</p>
     <div class="row"><button class="btn amber" id="shareAppBtn">分享软件给同学</button></div>
     <p class="note">只发一个链接，对方打开就能刷，安卓版在首页里面下载。</p>
     <textarea id="shareTextBox" class="hidden" readonly rows="4" style="width:100%;margin-top:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)"></textarea>
@@ -1304,7 +1304,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.5.5";
+var APP_VERSION="0.5.6";
 var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
@@ -2559,7 +2559,7 @@ window.__dzSwipeNav=true;
 </script>
 
 <style>
-/* ===== 0.5.5 照酷安重做：浅灰底 + 白卡片 + 彩色图标 + 小巧悬浮玻璃胶囊（5 页） ===== */
+/* ===== 0.5.6 照酷安重做：浅灰底 + 白卡片 + 彩色图标 + 小巧悬浮玻璃胶囊（5 页） ===== */
 :root{
   --bg:#eef0f3;--card:#ffffff;--card2:#ffffff;--ink:#171a1f;--muted:#868e99;
   --line:#eceef1;--teal:#0bb07b;--teal2:#079669;--amber:#ffb020;
@@ -2814,7 +2814,7 @@ tr.today td{background:#eefaf4}
 @media(prefers-reduced-motion:reduce){#tabbar button{transition:none}}
 </style>
 <script>
-/* 0.5.5 排行/计划子页入口（今日页 + 我的页）；底部只留 5 页，左右滑按 5 页顺序 */
+/* 0.5.6 排行/计划子页入口（今日页 + 我的页）；底部只留 5 页，左右滑按 5 页顺序 */
 (function(){
 "use strict";
 var origin="my";
