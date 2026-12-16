@@ -1,12 +1,13 @@
 {
-  "version": "0.6.9",
-  "versionCode": 26,
+  "version": "0.6.10",
+  "versionCode": 27,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@d60caab9ce6023b3885ba305a980b2a48f841d2e/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@56d140b78b89d2f078cefb8c3085557fb6d3a2d4/danzhao/app.apk",
+    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@56d140b78b89d2f078cefb8c3085557fb6d3a2d4/danzhao/app.apk"
   ],
-  "sha256": "aecfd344be2ee800881319eb638ff685393033eb6f5062ddbef65624f5473936",
-  "size": 398276,
-  "notes": "修复退出登录和数据同步"
+  "sha256": "22971954231051ce95afa68b94854c0ac73bf68ce216bceafc5b58763f26ddc4",
+  "size": 418756,
+  "notes": "每日整卷76题、题库扩充、统计与反馈修复"
 }
