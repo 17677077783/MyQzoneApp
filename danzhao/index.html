@@ -2374,11 +2374,12 @@ cloudInit();
 
 
 <style>
-/* 左右滑动切换主页面：切换时的轻微滑入 */
-@keyframes dzSwipeInNext{from{opacity:.35;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
-@keyframes dzSwipeInPrev{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
-.dz-swipe-next{animation:dzSwipeInNext .22s ease-out}
-.dz-swipe-prev{animation:dzSwipeInPrev .22s ease-out}
+/* 左右滑动切换主页面：只淡入，不用 transform。
+   带 transform 的切换动画在安卓 WebView 里会让底部毛玻璃胶囊重绘错位、往下掉，
+   去掉位移后动画只作用于内容区，fixed 底栏纹丝不动。 */
+@keyframes dzSwipeIn{from{opacity:.35}to{opacity:1}}
+.dz-swipe-next,.dz-swipe-prev{animation:dzSwipeIn .22s ease-out}
+html,body{overflow-x:clip;overscroll-behavior-x:none}
 /* 横滑交给 JS 判定，上下滚动仍走原生；不加这条浏览器会抢走手势并取消 touchend */
 body{touch-action:pan-y pinch-zoom}
 input,select,textarea{touch-action:auto}
@@ -2747,9 +2748,12 @@ tr.today td{background:#eefaf4}
 .toast{background:rgba(23,26,31,.94);border:0;color:#fff;box-shadow:0 12px 30px rgba(23,32,45,.28);
   bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
-/* ===== 底部导航：小巧悬浮毛玻璃胶囊，只留 5 个 ===== */
+/* ===== 底部导航：小巧悬浮毛玻璃胶囊，只留 5 个 =====
+   居中不用 transform（left:50%+translateX 在毛玻璃 fixed 元素上右滑时会往下掉），
+   改 left/right:0 + margin auto；位置只由 bottom 决定，不参与任何动画/过渡。 */
 #tabbar{
-  left:50%;right:auto;transform:translateX(-50%);
+  position:fixed;top:auto;left:0;right:0;margin-left:auto;margin-right:auto;
+  transform:none;animation:none;transition:none;z-index:10;
   width:min(404px,calc(100vw - 36px));max-width:404px;
   bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   padding:5px;border-radius:999px;
