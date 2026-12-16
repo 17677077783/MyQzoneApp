@@ -367,7 +367,7 @@ input,select,textarea{outline:none}
 .gatebox input:focus,.card label.field input:focus,.gatebox select:focus,.card select:focus{outline:none;border-color:rgba(53,201,171,.65);box-shadow:0 0 0 3px rgba(29,183,154,.14)}
 .toast{z-index:60}
 @media(prefers-reduced-motion:reduce){button:active,.btn:active,.chip:active,.opt:active,nav button:active{transform:none}}
-/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.7.apk，App 内隐藏） */
+/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.9.apk，App 内隐藏） */
 .apkdl{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
 .apkdl:active{transform:scale(.98);filter:brightness(1.12)}
 /* 今日任务直达按钮 */
@@ -438,7 +438,7 @@ input,select,textarea{outline:none}
       <div class="landing-feat"><span class="landing-fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span><b>不用注册也能刷</b><span>进度先存在这台设备，登录后自动同步到云端</span></div>
     </div>
     <button class="landing-btn enter" id="landingEnter" type="button">网页版刷题<small>不用下载，打开就能刷</small></button>
-    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.7.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
+    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.9.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
     <button class="landing-login" id="landingLogin" type="button">已有账号，登录</button>
     <p class="landing-note" id="landingVersion">当前版本 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
@@ -517,7 +517,7 @@ input,select,textarea{outline:none}
       </div>
     </div>
     <button class="dl" id="dlBtn">下载离线版</button>
-    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.7.apk">下载安卓版</a>
+    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.9.apk">下载安卓版</a>
   </div>
   <p class="note" id="dlNote">安卓手机可以点「下载安卓版」装软件版；下载到手机的是一个单独的网页文件，用手机浏览器打开就能刷题、看计划，不用联网也能用（云端同步、排行榜、每日试卷联网时才更新，没网会自动跳过，联网后补同步）。建议在浏览器里「添加到主屏幕」，以后点图标直接进。登录云端账号后，换手机登录同一账号就能恢复进度。</p>
 
@@ -2004,7 +2004,7 @@ function cleanPapers(data){
       var qs=pp.questions.slice(0,100).map(dzCleanQ).filter(Boolean);
       if(!qs.length)return null;
       return{date:/^\d{4}-\d{2}-\d{2}$/.test(pp.date||"")?pp.date:"",
-        title:String(pp.title||"每日试卷").replace(/[<> -]/g,"").trim().slice(0,80)||"每日试卷",
+        title:String(pp.title||"每日试卷").replace(/[<>\u0000-\u001f\u007f]/g,"").trim().slice(0,80)||"每日试卷",
         questions:qs};
     }).filter(Boolean).sort(function(a,b){return a.date<b.date?1:-1;});
   var bank=(Array.isArray(data.bank)?data.bank:[]).slice(0,10000).map(dzCleanQ).filter(Boolean);
@@ -2256,7 +2256,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.7";
+var APP_VERSION="0.6.9";
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
@@ -2354,7 +2354,7 @@ function packageLocal(username){
 }
 function dzNum(v,max){v=Number(v);if(!isFinite(v)||v<0)return 0;return Math.min(Math.floor(v),max||1000000);}
 function dzTs(v){v=Number(v);if(!isFinite(v)||v<=0)return 0;return Math.min(Math.floor(v),Date.now()+86400000);}
-function dzStr(v,max){return String(v==null?"":v).replace(/[<> -]/g,"").trim().slice(0,max||80);}
+function dzStr(v,max){return String(v==null?"":v).replace(/[<>\u0000-\u001f\u007f]/g,"").trim().slice(0,max||80);}
 function dzObj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
 function dzAvatar(v){
   v=typeof v==="string"?v:"";
@@ -2381,10 +2381,12 @@ function normalizePkg(p){
       if(!/^[A-Za-z0-9_-]{1,30}$/.test(k))return;var r=dzObj(rawBy[k]);
       by[k]={score:dzNum(r.score,300),total:dzNum(r.total,300),right:dzNum(r.right,1000),correct:dzNum(r.correct,1000)};
     });
-    return{ts:dzTs(e.ts),total:dzNum(e.total,300),score:dzNum(e.score,300),
+    var _ets=dzTs(e.ts),_ed=dzStr(e.date,40);
+    if(!_ed&&_ets){var _edd=new Date(_ets);_ed=_edd.getFullYear()+"年"+(_edd.getMonth()+1)+"月"+_edd.getDate()+"日";}
+    return{ts:_ets,date:_ed,total:dzNum(e.total,300),score:dzNum(e.score,300),
       correct:dzNum(e.correct,1000),right:dzNum(e.right,1000),wrong:dzNum(e.wrong,1000),
       duration:dzNum(e.duration,86400),minutes:dzNum(e.minutes,1440),
-      mode:dzStr(e.mode,30),type:dzStr(e.type,30),detail:dzStr(e.detail,160),bySubj:by};
+      mode:dzStr(e.mode,30),type:dzStr(e.type,30),detail:dzStr(e.detail,160),bySubj:by,subj:by};
   }).filter(function(e){return e.ts>0;});
   var history=(Array.isArray(d.history)?d.history:[]).slice(-100).map(function(h){
     h=dzObj(h);return{ts:dzTs(h.ts),type:dzStr(h.type,30),detail:dzStr(h.detail,200)};
@@ -2462,6 +2464,13 @@ function isEmptyPkg(pkg){
      云端只有资料时登录也要拉回来，不能当空包跳过 */
   var hasProfile=(p.displayNameAt>0)||(p.avatarAt>0)||!!p.avatar||(p.planAt>0);
   return !hasProfile&&!Object.keys(d.stats).length&&!Object.keys(d.checks).length&&!d.exams.length
+    &&!Object.keys(p.lbDays).length&&!Object.keys(p.papersDone).length;
+}
+/* 只看答题数据是否为空（不算用户名/头像/计划）：本机数据被清但资料还在时，
+   isEmptyPkg 会判非空、走哈希判定可能把空数据上传覆盖云端，必须用这个判 */
+function isDataEmptyPkg(pkg){
+  var p=normalizePkg(pkg),d=p.accountData;
+  return !Object.keys(d.stats).length&&!Object.keys(d.checks).length&&!d.exams.length
     &&!Object.keys(p.lbDays).length&&!Object.keys(p.papersDone).length;
 }
 function mergePackages(a,b){
@@ -2680,6 +2689,22 @@ function uploadCloud(pkg,retried,keepalive){
   var sess=session;
   if(!sess)return Promise.reject(new Error("no-session"));
   pkg=pkg||packageLocal(sess.username);
+  /* 空包上传前先看云端：云端有数据就绝不覆盖（退出/关页面补传也走这里） */
+  if(isDataEmptyPkg(pkg)&&!uploadCloud._emptyChecked){
+    uploadCloud._emptyChecked=true;
+    return pullCloud().then(function(row){
+      uploadCloud._emptyChecked=false;
+      if(row&&row.data&&!isDataEmptyPkg(row.data)){
+        if(session&&session.username===sess.username){
+          applyPackage(sess.username,normalizePkg(row.data));
+          var mU=ensureMeta(sess.username);mU.dirty=false;mU.lastSyncAt=Date.now();saveMeta();
+          setSyncStatus("synced");
+        }
+        return normalizePkg(row.data);
+      }
+      return uploadCloud(pkg,retried,keepalive);
+    }).catch(function(e){uploadCloud._emptyChecked=false;throw e;});
+  }
   var body={user_id:sess.user_id,username:sess.username,
     data:Object.assign({},pkg,{updatedAt:Date.now()}),
     updated_at:new Date().toISOString()};
@@ -2715,6 +2740,16 @@ function reconcile(){
       return uploadCloud(localPkg);
     }
     var cloudPkg=normalizePkg(row.data);
+    /* 本机空包绝不能覆盖云端已有数据（清缓存/换机/本地镜像丢失时）：
+       无条件以云端为准拉回来，不走下面的哈希判定 */
+    if(isDataEmptyPkg(localPkg)&&!isDataEmptyPkg(cloudPkg)){
+      applyPackage(username,cloudPkg);
+      var mE=ensureMeta(username);
+      mE.lastSyncedHash=hashPkg(packageLocal(username));mE.dirty=false;mE.lastSyncAt=Date.now();saveMeta();
+      lastKnownHash=mE.lastSyncedHash;setSyncStatus("synced");
+      scheduleReport();
+      return cloudPkg;
+    }
     var lh=hashPkg(localPkg),ch=hashPkg(cloudPkg);
     var meta=ensureMeta(username);
     if(lh===ch){
@@ -3160,6 +3195,7 @@ if(bridge){
     localOnlyUser=null;
     lastKnownHash=null;
     document.documentElement.classList.remove("dz-autologin");
+    document.documentElement.classList.remove("dz-start");
     setSyncStatus("idle");
   },true);
 }
@@ -4154,6 +4190,7 @@ function cloudInit(){
   if(localUser(username)){
     bridge.enter(username);
     document.documentElement.classList.remove("dz-autologin");
+    document.documentElement.classList.remove("dz-start");
     lastKnownHash=hashPkg(packageLocal(username));
     syncNow(false);
     scheduleReport();
@@ -4174,6 +4211,7 @@ function cloudInit(){
       meta.dirty=false;meta.lastSyncAt=Date.now();saveMeta();
       bridge.enter(username);
       document.documentElement.classList.remove("dz-autologin");
+      document.documentElement.classList.remove("dz-start");
       setSyncStatus("synced");
       scheduleReport();
       maybePostAvatarRow(username);
@@ -5272,7 +5310,7 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
   /* --- 更新下载进度 --- */
   function $(id){return document.getElementById(id);}
   var downloading=false,done=false,lastUpdate=null;
-  function apkFileName(v){return '广西单招备考-'+(v||(lastUpdate&&lastUpdate.version)||(typeof APP_VERSION!=='undefined'?APP_VERSION:'')||'')+'.apk';}
+  function apkFileName(v){var ver=v||(lastUpdate&&lastUpdate.version)||(window.__dzCloud&&window.__dzCloud.version)||'0.6.9';return '广西单招备考-'+ver+'.apk';}
   /* 下载多线路（国内优先）：version.json 只给一个 apk 地址时，以前就死等那一条，
      国内连不上就一直 0%。现在从那个地址推出同一安装包的几条镜像线路，
      一条失败或 15 秒没进度就自动换下一条，不用手动重试。 */
@@ -5479,7 +5517,7 @@ html[data-theme="dark"] #tabbar button.on:active{background:linear-gradient(180d
      现在先把安装包取回来再以带名字版本号保存；本站连不上自动换镜像，两条都不通才直跳兜底。 */
   ['landingApk','apkBtn'].forEach(function(id){
     var a=$(id);if(!a)return;
-    a.setAttribute('download',apkFileName(typeof APP_VERSION!=='undefined'?APP_VERSION:''));
+    a.setAttribute('download',apkFileName('0.6.9'));
     if(navigator.userAgent.indexOf('DanZhaoApp')!==-1)return;
     a.addEventListener('click',function(ev){
       if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -7978,7 +8016,7 @@ setInterval(function(){loadIpList(false);},2000);
   .toast,.modal .box,.gatebox{transition:none!important;animation:none!important}
 }
 </style>
-<style>/*0.6.7全面修复：滚动/平板/弹窗*/
+<style>/*0.6.9全面修复：滚动/平板/弹窗*/
 html,body{overflow-x:clip!important;overflow-y:auto!important;height:auto!important;max-height:none!important;touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:touch}
 body{position:static!important}
 section[id^="view-"]{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important}
@@ -7989,5 +8027,31 @@ canvas,.dz-sketch{touch-action:none!important}
 @media(min-width:700px) and (orientation:landscape){.wrap{max-width:980px!important}}
 </style>
 <script>(function(){document.documentElement.style.overflow="";document.body.style.overflow="";})();</script>
+
+<script>
+/* 0.6.9 我的页兜底：核心渲染异常/账号状态未同步时也不空白 */
+(function(){
+ function $(id){return document.getElementById(id)}
+ function parse(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+ function fix(){
+  var cloud=parse('danzhao_cloud_v1')||{}, accounts=parse('danzhao_accounts_v1')||{};
+  var account=cloud.username||cloud.account||accounts.current||'';
+  var name=$('myName');
+  if(name&&(!name.textContent.trim()||name.textContent.trim()==='—')) name.textContent=account||'游客（未登录）';
+  var line=$('myAccountLine'); if(line&&account&&!line.textContent)line.textContent='账号：'+account;
+  var since=$('mySince'); if(since&&!since.textContent)since.textContent=account?'云端同步已开启':'进度只存在这台设备 · 登录后自动同步';
+  var stats=$('myStats');
+  if(stats&&!stats.children.length){
+   stats.innerHTML='<div class="stat"><b>0</b><span>答题总数（次）</span></div><div class="stat"><b>–</b><span>总正确率</span></div><div class="stat"><b>0 天</b><span>连续学习</span></div><div class="stat"><b>–</b><span>模拟最高分</span></div><div class="stat"><b>0</b><span>做过的题目</span></div><div class="stat"><b>0</b><span>错题待重做</span></div><div class="stat"><b>0</b><span>模拟次数</span></div><div class="stat"><b>0 天</b><span>累计学习天数</span></div>';
+  }
+  var subj=$('mySubj'); if(subj&&!subj.children.length)subj.innerHTML='<div class="subjrow"><span>各科进度</span><span class="r">开始刷题后显示</span></div>';
+  var ex=$('myExams'); if(ex&&!ex.children.length)ex.innerHTML='<div class="empty">还没做过整卷模拟，去「试卷」页做一套吧。</div>';
+  var hi=$('myHistory'); if(hi&&!hi.children.length)hi.innerHTML='<div class="empty">还没有动态。刷完一组题或做完一套卷，这里会记下来。</div>';
+  ['landingApk','apkBtn'].forEach(function(id){var a=$(id);if(a)a.setAttribute('download','广西单招备考-0.6.9.apk')});
+ }
+ fix(); setInterval(fix,800);
+ document.addEventListener('click',function(){setTimeout(fix,50)},true);
+})();
+</script>
 </body>
 </html>
