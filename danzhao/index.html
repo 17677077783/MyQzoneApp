@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a100e">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef0f3">
 <link rel="icon" href="data:,">
 <title>广西单招备考</title>
 <script>if(navigator.userAgent.indexOf('DanZhaoApp')!==-1)document.documentElement.classList.add('in-app');document.documentElement.classList.add('dz-start');try{if(localStorage.getItem('danzhao_cloud_v1'))document.documentElement.classList.add('dz-autologin');}catch(e){}</script>
@@ -426,7 +426,7 @@ input,select,textarea{outline:none}
     <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
     <button class="landing-btn enter" id="landingEnter" type="button">进入网页版刷题<small>不用下载，打开就能刷</small></button>
     <button class="landing-login" id="landingLogin" type="button">已有账号？登录同步进度</button>
-    <p class="landing-note">当前版本 0.5.4 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
+    <p class="landing-note">当前版本 0.5.5 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
 </div>
 <div class="gate" id="authGate">
@@ -500,6 +500,13 @@ input,select,textarea{outline:none}
     <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考.apk">下载安卓版</a>
   </div>
   <p class="note" id="dlNote">安卓手机可以点「下载安卓版」装软件版；下载到手机的是一个单独的网页文件，用手机浏览器打开就能刷题、看计划，不用联网也能用（云端同步、排行榜、每日试卷联网时才更新，没网会自动跳过，联网后补同步）。建议在浏览器里「添加到主屏幕」，以后点图标直接进。登录云端账号后，换手机登录同一账号就能恢复进度。</p>
+
+  <div class="card quickcard">
+    <div class="quickgrid">
+      <button type="button" class="quick" data-subview="rank" data-origin="today"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4.5a2.8 2.8 0 0 0 2.9 3.8M17 5h2.5a2.8 2.8 0 0 1-2.9 3.8M12 14v3M8.5 20.5h7M12 17l-1.7 3.5h3.4z"/></svg></span><span class="qtx"><b>排行榜</b><small>日榜 · 月榜，看谁刷得多</small></span><span class="chev">›</span></button>
+      <button type="button" class="quick" data-subview="plan" data-origin="today"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5l2.2 2.2L15 12"/></svg></span><span class="qtx"><b>学习计划</b><small>每周安排 · 阶段计划</small></span><span class="chev">›</span></button>
+    </div>
+  </div>
 
   <div class="card">
     <h2>今日任务 <span class="muted" id="taskProg"></span></h2>
@@ -720,6 +727,12 @@ input,select,textarea{outline:none}
     <div id="mySubj" style="margin-top:8px"></div>
   </div>
 
+  <div class="card menucard">
+    <button type="button" class="menurow" data-subview="rank" data-origin="my"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4.5a2.8 2.8 0 0 0 2.9 3.8M17 5h2.5a2.8 2.8 0 0 1-2.9 3.8M12 14v3M8.5 20.5h7M12 17l-1.7 3.5h3.4z"/></svg></span><span class="qtx"><b>排行榜</b><small>日榜 · 月榜，和同学比一比</small></span><span class="chev">›</span></button>
+    <button type="button" class="menurow" data-subview="plan" data-origin="my"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5l2.2 2.2L15 12"/></svg></span><span class="qtx"><b>学习计划</b><small>考试分值 · 每周安排 · 阶段计划</small></span><span class="chev">›</span></button>
+    <button type="button" class="menurow" id="menuStats"><span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="qtx"><b>数据统计</b><small>累计打开与刷题人次</small></span><span class="chev">›</span></button>
+  </div>
+
   <div class="card">
     <h2>云端同步与更新</h2>
     <p class="muted" id="syncStatus">云端同步：登录后自动同步</p>
@@ -727,7 +740,7 @@ input,select,textarea{outline:none}
       <button class="btn ghost" id="refreshBankBtn" style="padding:12px 4px;font-size:15px">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn" style="padding:12px 4px;font-size:15px">检查更新</button>
     </div>
-    <p class="note" id="appVersion">当前版本 0.5.4</p>
+    <p class="note" id="appVersion">当前版本 0.5.5</p>
     <div class="row"><button class="btn amber" id="shareAppBtn">分享软件给同学</button></div>
     <p class="note">只发一个链接，对方打开就能刷，安卓版在首页里面下载。</p>
     <textarea id="shareTextBox" class="hidden" readonly rows="4" style="width:100%;margin-top:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;border:1.5px solid var(--line);border-radius:14px;background:#0e1512;color:var(--ink)"></textarea>
@@ -766,7 +779,7 @@ input,select,textarea{outline:none}
 <section id="view-stats" class="hidden">
   <div class="card">
     <h2>数据统计</h2>
-    <p class="muted">累计次数来自免费计数接口（打开软件、刷完一组题时各上报一次）。排行榜在底部「排行」页，会上传用户名和每天刷题数、答对数，不上传具体答题内容。本机数据是当前账号在这台设备上的记录。</p>
+    <p class="muted">累计次数来自免费计数接口（打开软件、刷完一组题时各上报一次）。排行榜在「我的」页和今日页入口里，会上传用户名和每天刷题数、答对数，不上传具体答题内容。本机数据是当前账号在这台设备上的记录。</p>
     <div class="grid">
       <div class="stat"><b id="statOpens">…</b><span>累计打开次数</span></div>
       <div class="stat"><b id="statQuiz">…</b><span>累计刷题人次</span></div>
@@ -784,6 +797,7 @@ input,select,textarea{outline:none}
 
 <section id="view-rank" class="hidden">
   <div class="card">
+    <div class="subhead"><button type="button" class="backbtn" data-subback>‹ 返回</button></div>
     <h2>排行榜</h2>
     <p class="muted">日榜看今天谁刷得最多、谁最准；月榜看本月累计。刷题和整卷模拟都算，正确率榜要至少做满10题才上榜。</p>
     <div class="chips" id="rankPeriod">
@@ -804,7 +818,9 @@ input,select,textarea{outline:none}
 
 <section id="view-plan" class="hidden">
   <div class="card">
-    <h2>考试与分值</h2>
+    <div class="subhead"><button type="button" class="backbtn" data-subback>‹ 返回</button></div>
+    <h2>学习计划</h2>
+    <h3 style="margin-top:2px">考试与分值</h3>
     <table>
       <tr><th>模块</th><th>分值</th><th>重点</th></tr>
       <tr><td>信息技术</td><td>90分</td><td>Python、算法、数据</td></tr>
@@ -840,14 +856,12 @@ input,select,textarea{outline:none}
 </section>
 </div>
 
-<nav id="tabbar">
-  <button data-view="today" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>今日</button>
-  <button data-view="quiz"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 4.1a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5z"/><path d="m14.5 6.5 3 3"/></svg></span>刷题</button>
-  <button data-view="exam"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7L19 8v12.5H7z"/><path d="M14 3.5V8h5M10 13h5M10 17h5"/></svg></span>试卷</button>
-  <button data-view="wrong"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg></span>错题</button>
-  <button data-view="rank"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4M12 14v3M8.5 20.5h7M12 17l-1.8 3.5h3.6z"/></svg></span>排行</button>
-  <button data-view="plan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span>计划</button>
-  <button data-view="my"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>我的</button>
+<nav id="tabbar" aria-label="主导航">
+  <button type="button" data-view="today" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 11.3 12 4.2l7.8 7.1"/><path d="M6.4 9.4V19.6a.9.9 0 0 0 .9.9h9.4a.9.9 0 0 0 .9-.9V9.4"/><path d="M9.8 20.5v-5.2h4.4v5.2"/></svg></span>今日</button>
+  <button type="button" data-view="quiz"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16.7 4.3a2.05 2.05 0 0 1 2.9 2.9L8.7 18.1 4.2 19.8l1.7-4.5z"/><path d="m14.4 6.6 3 3"/></svg></span>刷题</button>
+  <button type="button" data-view="exam"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.6h6.6L18.4 8v12.4H7z"/><path d="M13.4 3.6V8.2h5M9.8 12.6h4.8M9.8 16.4h4.8"/></svg></span>试卷</button>
+  <button type="button" data-view="wrong"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.8h10.8V20.6L12 16.9l-5.4 3.7z"/><path d="m9.7 8.2 4.6 4.6M14.3 8.2l-4.6 4.6"/></svg></span>错题</button>
+  <button type="button" data-view="my"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.55"/><path d="M4.8 20.3a7.4 7.4 0 0 1 14.4 0"/></svg></span>我的</button>
 </nav>
 <div class="modal hidden" id="examModal">
   <div class="box">
@@ -1290,7 +1304,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.5.4";
+var APP_VERSION="0.5.5";
 var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
@@ -2435,7 +2449,7 @@ body{padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--botto
 @media(prefers-reduced-motion:reduce){#tabbar button{transition:none}}
 </style>
 <script>
-/* 左右滑动切换底部主页面（今日/刷题/试卷/错题/排行/计划/我的，按底部栏顺序）
+/* 左右滑动切换底部主页面（今日/刷题/试卷/错题/我的，按底部栏顺序；排行/计划是子页，不参与滑动）
    横向位移 >40px 且大于纵向 1.2 倍即切换；上下滚动和点按不受影响。
    刷题/每日试卷答题页也允许切换；整卷模拟进行中、弹窗、登录页、落地页时不切换。 */
 (function(){
@@ -2540,6 +2554,302 @@ document.addEventListener("click",function(e){
   if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
 },true);
 window.__dzSwipeNav=true;
+})();
+</script>
+
+<style>
+/* ===== 0.5.5 照酷安重做：浅灰底 + 白卡片 + 彩色图标 + 小巧悬浮玻璃胶囊（5 页） ===== */
+:root{
+  --bg:#eef0f3;--card:#ffffff;--card2:#ffffff;--ink:#171a1f;--muted:#868e99;
+  --line:#eceef1;--teal:#0bb07b;--teal2:#079669;--amber:#ffb020;
+  --red:#e5484d;--redbg:#fdf0f0;--green:#0a9d6e;--greenbg:#e8f7f0;
+  --chip:#f2f4f6;--shadow:0 1px 3px rgba(23,32,45,.05);
+  --grad:linear-gradient(135deg,#0bb07b,#079669);
+  --grad-soft:#f5f6f8;
+}
+html{color-scheme:light}
+body{
+  background:var(--bg);color:var(--ink);
+  padding-bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.wrap{max-width:780px;padding:16px 14px 10px}
+::placeholder{color:#a7aeb8}
+
+/* Hero 改白卡 */
+.hero{background:#fff;border:0;border-radius:20px;padding:22px 20px;box-shadow:var(--shadow);color:var(--ink)}
+.hero .date{color:var(--muted);opacity:1;letter-spacing:.04em}
+.hero h1{color:var(--ink);font-size:28px}
+.hero .sub{color:var(--muted);opacity:1}
+.count .big{background:#e8f7f0;border:0;border-radius:16px;backdrop-filter:none}
+.count .big b{color:#079669}
+.count .big span{color:#4c7a68;opacity:1}
+.count .info{color:#4a525c}
+.dl{background:#ffb020;color:#3a2703;box-shadow:none;border-radius:14px}
+.apkdl{background:#f2f4f6;color:var(--ink);border:0}
+.note{color:var(--muted)}
+
+/* 卡片与文字 */
+.card{background:#fff;border:0;border-radius:20px;padding:19px 18px;margin-top:13px;box-shadow:var(--shadow)}
+.card h2{color:var(--ink);font-size:18.5px}
+.card h3{color:#3c434c}
+.muted{color:var(--muted)}
+
+/* 按钮与标签 */
+.btn{background:#0bb07b;border-radius:14px;box-shadow:none;color:#fff}
+.btn.ghost{background:#f0faf5;color:#079669;border:1.5px solid #bfe6d6;box-shadow:none}
+.btn.amber{background:#ffb020;color:#3a2703;box-shadow:none}
+.btn.danger{background:#e5484d;box-shadow:none}
+.chip{background:#f2f4f6;border:1.5px solid transparent;color:#3c434c}
+.chip.on{background:#0bb07b;border-color:transparent;color:#fff;box-shadow:none}
+.linkbtn{color:#079669}
+
+/* 任务 / 进度 / 统计 */
+.task{border-bottom:1px solid var(--line)}
+.task input{accent-color:#0bb07b}
+.task-go{border:0;background:#e8f7f0;color:#079669;box-shadow:none}
+.bar{background:#e9ecef}
+.bar i{background:#0bb07b}
+.stat{background:#f5f6f8;border:0;border-radius:16px}
+.stat b{color:var(--ink)}
+.stat span{color:var(--muted)}
+.subjrow{border-bottom:1px solid var(--line)}
+.subjrow .r{color:var(--muted)}
+
+/* 答题 */
+.qmeta{color:var(--muted)}
+.qmeta .tag{background:#e8f7f0;color:#079669}
+.qtext{color:var(--ink)}
+.opt{background:#fff;border:1.5px solid #e4e7ea;color:var(--ink)}
+.opt:hover{border-color:#9fdcc4}
+.opt .k{background:#eef0f2;color:#5f6770}
+.opt.sel{border-color:#0bb07b;background:#eefaf4;box-shadow:0 0 0 1px #0bb07b inset}
+.opt.sel .k{background:#0bb07b;color:#fff}
+.opt.right{border-color:#0a9d6e;background:var(--greenbg);box-shadow:none}
+.opt.right .k{background:#0a9d6e;color:#fff}
+.opt.wrong{border-color:#e5484d;background:var(--redbg);box-shadow:none}
+.opt.wrong .k{background:#e5484d;color:#fff}
+.feedback{border:0;color:var(--ink)}
+.feedback.ok{background:var(--greenbg)}
+.feedback.no{background:var(--redbg)}
+.material{background:#f5f6f8;border:0;color:var(--ink)}
+.flagbtn.on{background:#ffb020;border-color:#ffb020;color:#3a2703}
+
+/* 结构化解析（浅色） */
+.expl-answer{background:#eefaf4;border:1px solid #bfe6d6}
+.expl-answer b{color:var(--ink)}
+.expl-yours{color:#d93a3e}
+.expl-label.ans{background:#0bb07b;color:#fff}
+.expl-label.why{background:#e0f4ea;color:#067a55}
+.expl-label.more{background:#eef0f2;color:#5f6770}
+.expl-label.trap{background:#fdf0d5;color:#9a6a12}
+.expl-label.memo{background:#ffb020;color:#3a2703}
+.expl-sec p,.expl-mnemonic p{color:#333a42}
+.expl-sec.trap p{color:#7a5a1e}
+.expl-mnemonic{background:#fff8ea;border:1px solid #f3ddae}
+.expl-mnemonic p{color:#7a5410}
+
+/* 考试 */
+.examhead{background:rgba(255,255,255,.94);border:0;box-shadow:0 6px 22px rgba(23,32,45,.10)}
+.examhead .prog{color:var(--muted)}
+.acard button{background:#f5f6f8;border:1.5px solid transparent;color:#5f6770}
+.acard button.answered{background:#0bb07b;border-color:transparent;color:#fff}
+.acard button.partial{background:#fdf0d5;border-color:#ffb020;color:var(--ink)}
+.acard button.current{box-shadow:0 0 0 2px #ffb020 inset}
+.scorehero{background:linear-gradient(135deg,#0bb07b,#079669);border:0;box-shadow:none;color:#fff}
+.scorerow{border-bottom:1px solid var(--line)}
+.scorerow .val{color:var(--muted)}
+.scorerow .val b{color:var(--ink)}
+.reviewitem{background:#fff;border:1px solid var(--line)}
+.reviewitem.bad{background:var(--redbg);border-color:transparent}
+.reviewitem.good{background:var(--greenbg);border-color:transparent}
+.reviewitem .rmeta,.reviewitem .expl{color:var(--muted)}
+.trend .col i{background:#0bb07b}
+.legend{color:var(--muted)}
+
+/* 表格 / 计划 / 错题 / 历史 */
+th{color:var(--muted)}
+td,th{border-bottom:1px solid var(--line)}
+tr.today td{background:#eefaf4}
+.stage{border-left:3px solid #e4e7ea}
+.stage::before{background:#fff;border-color:#d8dde2}
+.stage.now{border-left-color:#0bb07b}
+.stage.now::before{border-color:#0bb07b;background:#ffb020}
+.stage .when,.stage p{color:var(--muted)}
+.nowbadge{background:#ffb020;color:#3a2703}
+.wrongitem,.histrow,.paperrow{border-bottom:1px solid var(--line)}
+.wrongitem .a,.histrow .r,.paperrow .pi span{color:var(--muted)}
+.empty{color:var(--muted)}
+
+/* 排行榜 */
+.rankrow{border-bottom:1px solid var(--line)}
+.rankrow.me{background:#eefaf4;outline:1.5px solid #9fdcc4}
+#rankList .rankrow:nth-child(1){background:#fff8ea;border:1px solid #f3ddae}
+#rankList .rankrow:nth-child(2){background:#f7f8f9;border:1px solid #e2e6ea}
+#rankList .rankrow:nth-child(3){background:#fdf3ec;border:1px solid #f0d5c0}
+.rankname small,.ranknums small{color:var(--muted)}
+
+/* 我的 */
+.myhead .avatar{background:#0bb07b;box-shadow:none;color:#fff}
+.myhead .who span{color:var(--muted)}
+
+/* 排行/计划入口：彩色图标行（酷安式） */
+.quickcard,.menucard{padding:8px 10px}
+.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.quick,.menurow{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:none;border:0;border-radius:16px;padding:12px 10px;color:var(--ink);min-height:64px;
+}
+.menurow{border-radius:0;border-bottom:1px solid var(--line);padding:13px 8px}
+.menurow:last-child{border-bottom:0}
+.quick:active,.menurow:active{background:#f2f4f6;transform:none}
+.qic{flex:none;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff}
+.qic svg{width:23px;height:23px}
+.qic.amber{background:#ffb020}
+.qic.blue{background:#2f7cf6}
+.qic.violet{background:#8b5cf6}
+.qtx{flex:1;min-width:0}
+.qtx b{display:block;font-size:16px;font-weight:700;line-height:1.35}
+.qtx small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:none;color:#c3c9d1;font-size:24px;font-weight:300;line-height:1}
+.subhead{margin:-4px 0 6px}
+.backbtn{background:none;border:0;color:#079669;font-size:16px;font-weight:700;padding:8px 6px 8px 0;min-height:44px}
+
+/* 落地页 / 登录 / 弹窗（浅色） */
+#landing{background:var(--bg);color:var(--ink)}
+.landing-logo{background:#0bb07b;box-shadow:none;color:#fff}
+.landing-tag{color:var(--muted)}
+.landing-count{background:#e8f7f0;border:0;color:#079669}
+.landing-feat{background:#fff;border:0;box-shadow:var(--shadow)}
+.landing-feat span{color:var(--muted)}
+.landing-btn.apk{background:#ffb020;color:#3a2703;box-shadow:none}
+.landing-btn.enter{background:#0bb07b;color:#fff;box-shadow:none}
+.landing-login{color:#079669}
+.landing-note{color:var(--muted)}
+#loginBanner{background:#fff8ea;border:1px solid #f3ddae;box-shadow:none}
+#loginBanner span{color:#8a6d3b}
+.gate{background:var(--bg)}
+.gatebox{background:#fff;border:0;box-shadow:0 14px 40px rgba(23,32,45,.12);color:var(--ink)}
+.gatebox .logo{background:#0bb07b;box-shadow:none;color:#fff}
+.gatebox .sub{color:var(--muted)}
+.gatebox label,.card label.field{color:#3c434c}
+.gatebox input,.gatebox select,.card select,.card label.field input{
+  background:#f5f6f8;border:1.5px solid transparent;color:var(--ink);
+}
+.gatebox input:focus,.card label.field input:focus,.gatebox select:focus,.card select:focus{
+  border-color:#0bb07b;box-shadow:0 0 0 3px rgba(11,176,123,.16);
+}
+#recoveryPanel .recq{background:#eefaf4;border:1px solid #bfe6d6;color:var(--ink)}
+.codebox code{background:#f5f6f8;border:1.5px dashed #9fdcc4;color:var(--ink)}
+#shareTextBox{background:#f5f6f8!important;color:var(--ink)!important;border-color:transparent!important}
+.modal{background:rgba(20,26,33,.42)}
+.modal .box{background:#fff;border:0;box-shadow:0 18px 48px rgba(23,32,45,.20);color:var(--ink)}
+.modal .box p{color:var(--muted)}
+.toast{background:rgba(23,26,31,.94);border:0;color:#fff;box-shadow:0 12px 30px rgba(23,32,45,.28);
+  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+/* ===== 底部导航：小巧悬浮毛玻璃胶囊，只留 5 个 ===== */
+#tabbar{
+  left:50%;right:auto;transform:translateX(-50%);
+  width:min(404px,calc(100vw - 36px));max-width:404px;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:5px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.75);
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.62));
+  -webkit-backdrop-filter:blur(22px) saturate(190%);
+  backdrop-filter:blur(22px) saturate(190%);
+  box-shadow:
+    0 12px 34px rgba(23,32,45,.16),
+    0 2px 8px rgba(23,32,45,.08),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(23,32,45,.05);
+}
+#tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 48%)}
+#tabbar button{
+  flex:1;min-width:0;min-height:50px;padding:5px 0 4px;margin:0;gap:2px;
+  border-radius:999px;color:#666e78;font-size:11.5px;font-weight:600;
+  background:transparent;box-shadow:none;text-shadow:none;
+  transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .14s ease;
+}
+#tabbar button .ic{height:23px;color:inherit}
+#tabbar button .ic svg{width:22.5px;height:22.5px;filter:none}
+#tabbar button.on{
+  color:#079669;font-weight:800;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(240,250,245,.86));
+  box-shadow:
+    0 4px 14px rgba(23,32,45,.12),
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(11,176,123,.16);
+  text-shadow:none;
+}
+#tabbar button.on .ic{color:#0bb07b}
+#tabbar button.on .ic svg{stroke-width:2.15;fill:rgba(11,176,123,.13)}
+#tabbar button:active{transform:scale(.94);background:rgba(23,32,45,.05)}
+#tabbar button.on:active{background:linear-gradient(180deg,#ffffff,rgba(240,250,245,.92))}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabbar{background:rgba(255,255,255,.96)}
+}
+@media(min-width:768px){
+  .wrap{max-width:900px}
+  #view-today .quickcard{grid-column:1/-1}
+  #tabbar{width:min(430px,calc(100vw - 48px));max-width:430px;padding:6px}
+  #tabbar button{min-height:54px;font-size:12.5px}
+  #tabbar button .ic{height:25px}
+  #tabbar button .ic svg{width:24px;height:24px}
+  .quickgrid{gap:10px}
+}
+@media(max-width:480px){
+  .quickgrid{grid-template-columns:1fr}
+  .quick{min-height:60px}
+}
+@media(max-width:380px){
+  #tabbar{width:calc(100vw - 24px);padding:4px}
+  #tabbar button{min-height:48px;font-size:11px}
+  #tabbar button .ic{height:22px}
+  #tabbar button .ic svg{width:21.5px;height:21.5px}
+}
+@media(prefers-reduced-motion:reduce){#tabbar button{transition:none}}
+</style>
+<script>
+/* 0.5.5 排行/计划子页入口（今日页 + 我的页）；底部只留 5 页，左右滑按 5 页顺序 */
+(function(){
+"use strict";
+var origin="my";
+var VIEWS=["today","quiz","exam","wrong","rank","plan","my","stats"];
+function showSub(name,from){
+  origin=from||origin;
+  VIEWS.forEach(function(v){
+    var el=document.getElementById("view-"+v);
+    if(el)el.classList.toggle("hidden",v!==name);
+  });
+  document.querySelectorAll("#tabbar button[data-view]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-view")===origin);
+  });
+  window.scrollTo(0,0);
+  if(name==="rank"){
+    var r=document.getElementById("rankRefresh");
+    if(r)r.click(); /* 触发原有排行榜加载 */
+  }
+}
+document.querySelectorAll("[data-subview]").forEach(function(b){
+  b.addEventListener("click",function(){
+    showSub(b.getAttribute("data-subview"),b.getAttribute("data-origin"));
+  });
+});
+document.querySelectorAll("[data-subback]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var tab=document.querySelector('#tabbar button[data-view="'+origin+'"]');
+    if(tab)tab.click();
+  });
+});
+var ms=document.getElementById("menuStats");
+if(ms)ms.addEventListener("click",function(){
+  var g=document.getElementById("goStats");
+  if(g)g.click();
+  document.querySelectorAll("#tabbar button[data-view]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-view")==="my");
+  });
+});
+window.__dzShowSub=showSub;
 })();
 </script>
 </body>
