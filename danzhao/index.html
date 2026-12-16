@@ -2134,5 +2134,168 @@ cloudInit();
 })();
 </script>
 
+
+<style>
+/* 左右滑动切换主页面：切换时的轻微滑入 */
+@keyframes dzSwipeInNext{from{opacity:.35;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes dzSwipeInPrev{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+.dz-swipe-next{animation:dzSwipeInNext .22s ease-out}
+.dz-swipe-prev{animation:dzSwipeInPrev .22s ease-out}
+@media (prefers-reduced-motion:reduce){.dz-swipe-next,.dz-swipe-prev{animation:none}}
+</style>
+
+<style>
+/* 底部导航：液体玻璃（悬浮胶囊 + 毛玻璃 + 高光边缘 + 选中玻璃凸起） */
+body{padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#tabbar{
+  left:12px;right:12px;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:640px;margin:0 auto;
+  padding:8px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.30);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(63,214,182,.10) 100%),
+    rgba(17,29,25,.38);
+  -webkit-backdrop-filter:blur(26px) saturate(200%);
+  backdrop-filter:blur(26px) saturate(200%);
+  box-shadow:
+    0 20px 44px rgba(0,0,0,.48),
+    0 5px 16px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(255,255,255,.09),
+    inset 1px 0 0 rgba(255,255,255,.14),
+    inset -1px 0 0 rgba(255,255,255,.14);
+}
+#tabbar::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%);
+}
+#tabbar button{
+  position:relative;z-index:1;margin:0;border-radius:999px;
+  min-height:58px;padding:7px 0 6px;color:#c9dcd3;font-size:12px;
+  transition:background .25s ease,color .25s ease,box-shadow .25s ease,transform .15s ease;
+}
+#tabbar button .ic{height:27px}
+#tabbar button .ic svg{width:25px;height:25px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+#tabbar button.on{
+  color:#3fe0bb;font-weight:800;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.16) 52%,rgba(255,255,255,.10));
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.34),
+    0 2px 6px rgba(0,0,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    inset 0 0 0 1px rgba(255,255,255,.30);
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+#tabbar button.on .ic{color:#2fd6a8}
+#tabbar button:active{transform:scale(.93);background:rgba(255,255,255,.14)}
+#tabbar button.on:active{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.18))}
+.toast{bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabbar{background:rgba(15,27,23,.94)}
+}
+@media(min-width:768px){
+  #tabbar{max-width:680px;padding:8px}
+  #tabbar button{min-height:62px;font-size:13px}
+}
+@media(max-width:380px){
+  #tabbar{left:8px;right:8px;padding:6px}
+  #tabbar button{min-height:54px;font-size:11px}
+  #tabbar button .ic{height:24px}
+  #tabbar button .ic svg{width:22px;height:22px}
+}
+@media(prefers-reduced-motion:reduce){#tabbar button{transition:none}}
+</style>
+<script>
+/* 左右滑动切换底部主页面（今日/刷题/试卷/错题/排行/计划/我的，按底部栏顺序）
+   横向距离够、且明显是横滑才切换；上下滚动和点按不受影响。
+   答题进行中（刷题/每日试卷/整卷考试）、弹窗打开、登录页时不切换。 */
+(function(){
+"use strict";
+var startX=0,startY=0,startT=0,tracking=false,suppressClickUntil=0;
+function visible(el){
+  if(!el||el.classList.contains("hidden"))return false;
+  var st=window.getComputedStyle(el);
+  return st.display!=="none"&&st.visibility!=="hidden";
+}
+function blocked(){
+  if(visible(document.getElementById("authGate")))return true;
+  var modals=document.querySelectorAll(".modal");
+  for(var i=0;i<modals.length;i++){if(visible(modals[i]))return true;}
+  /* 答题进行中不切换 */
+  var playIds=["quizPlay","dailyPlay","examPlay"];
+  for(var j=0;j<playIds.length;j++){if(visible(document.getElementById(playIds[j])))return true;}
+  return false;
+}
+function inNoSwipeZone(target){
+  if(!target||!target.closest)return true;
+  if(target.closest("#tabbar,.modal,.gate,input,select,textarea,[contenteditable='true']"))return true;
+  /* 本身能横向滚动的区域（如宽表格）不抢手势 */
+  var el=target;
+  while(el&&el!==document.body){
+    if(el.scrollWidth>el.clientWidth+4){
+      var ox=window.getComputedStyle(el).overflowX;
+      if(ox==="auto"||ox==="scroll")return true;
+    }
+    el=el.parentElement;
+  }
+  return false;
+}
+document.addEventListener("touchstart",function(e){
+  tracking=false;
+  if(e.touches.length!==1)return;
+  var t=e.touches[0];
+  /* 避开屏幕左右边缘的系统返回手势 */
+  if(t.clientX<20||t.clientX>window.innerWidth-20)return;
+  if(inNoSwipeZone(e.target))return;
+  startX=t.clientX;startY=t.clientY;startT=Date.now();tracking=true;
+},{passive:true});
+document.addEventListener("touchcancel",function(){tracking=false;},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!tracking)return;
+  tracking=false;
+  if(e.changedTouches.length!==1)return;
+  var t=e.changedTouches[0];
+  var dx=t.clientX-startX,dy=t.clientY-startY,dt=Date.now()-startT;
+  var adx=Math.abs(dx),ady=Math.abs(dy);
+  /* 明显横滑后，拦住随之而来的误触点击，避免滑过选项时把选项点上 */
+  if(adx>=32&&adx>ady*1.4)suppressClickUntil=Date.now()+450;
+  /* 距离不够、不是明显横滑、或滑得太慢，都不切换 */
+  if(adx<64||adx<ady*1.7||dt>1000)return;
+  if(blocked())return;
+  var tabs=Array.prototype.slice.call(document.querySelectorAll("#tabbar button[data-view]"));
+  if(!tabs.length)return;
+  var order=tabs.map(function(b){return b.getAttribute("data-view");});
+  /* 当前不在底部主页面（如数据统计子页）时不切换 */
+  var sections=document.querySelectorAll("section[id^='view-']");
+  for(var i=0;i<sections.length;i++){
+    if(visible(sections[i])&&order.indexOf(sections[i].id.slice(5))===-1)return;
+  }
+  var cur=-1;
+  tabs.forEach(function(b,i){if(b.classList.contains("on"))cur=i;});
+  if(cur===-1)return;
+  if(!visible(document.getElementById("view-"+order[cur])))return;
+  var next=cur+(dx<0?1:-1); /* 左滑去下一页，右滑回上一页 */
+  if(next<0||next>=tabs.length)return;
+  tabs[next].click();
+  suppressClickUntil=Date.now()+450;
+  var sec=document.getElementById("view-"+order[next]);
+  if(sec){
+    var cls=dx<0?"dz-swipe-next":"dz-swipe-prev";
+    sec.classList.remove("dz-swipe-next","dz-swipe-prev");
+    void sec.offsetWidth;
+    sec.classList.add(cls);
+    sec.addEventListener("animationend",function h(){
+      sec.classList.remove(cls);sec.removeEventListener("animationend",h);
+    });
+  }
+},{passive:true});
+document.addEventListener("click",function(e){
+  if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
+},true);
+window.__dzSwipeNav=true;
+})();
+</script>
 </body>
 </html>
