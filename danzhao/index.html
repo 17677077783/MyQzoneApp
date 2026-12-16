@@ -427,13 +427,13 @@ input,select,textarea{outline:none}
     <div class="landing-feats">
       <div class="landing-feat"><b>一题一题刷</b><span>点完选项立刻看对错和解析，错题自动进错题本</span></div>
       <div class="landing-feat"><b>整卷模拟</b><span>按真卷结构组卷，300分、150分钟，交卷自动判分</span></div>
-      <div class="landing-feat"><b>每日试卷 + 排行榜</b><span>每天有新卷，和同学比谁刷得多、谁更准</span></div>
+      <div class="landing-feat"><b>每日试卷 + 排行榜</b><span>每天有新卷，比谁刷得多、谁更准</span></div>
       <div class="landing-feat"><b>不用注册也能刷</b><span>进度先存在这台设备，登录后自动同步到云端</span></div>
     </div>
     <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考.apk">下载安卓版<small>装到安卓手机上，没网也能刷</small></a>
     <button class="landing-btn enter" id="landingEnter" type="button">进入网页版刷题<small>不用下载，打开就能刷</small></button>
     <button class="landing-login" id="landingLogin" type="button">已有账号？登录同步进度</button>
-    <p class="landing-note">当前版本 0.5.8 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
+    <p class="landing-note">当前版本 0.5.9 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
 </div>
 <div class="gate" id="authGate">
@@ -770,7 +770,7 @@ input,select,textarea{outline:none}
   </div>
 
   <div class="card menucard">
-    <button type="button" class="menurow" data-subview="rank" data-origin="my"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4.5a2.8 2.8 0 0 0 2.9 3.8M17 5h2.5a2.8 2.8 0 0 1-2.9 3.8M12 14v3M8.5 20.5h7M12 17l-1.7 3.5h3.4z"/></svg></span><span class="qtx"><b>排行榜</b><small>日榜 · 月榜，和同学比一比</small></span><span class="chev">›</span></button>
+    <button type="button" class="menurow" data-subview="rank" data-origin="my"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4.5a2.8 2.8 0 0 0 2.9 3.8M17 5h2.5a2.8 2.8 0 0 1-2.9 3.8M12 14v3M8.5 20.5h7M12 17l-1.7 3.5h3.4z"/></svg></span><span class="qtx"><b>排行榜</b><small>日榜 · 月榜，比一比谁更准</small></span><span class="chev">›</span></button>
     <button type="button" class="menurow" data-subview="plan" data-origin="my"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5l2.2 2.2L15 12"/></svg></span><span class="qtx"><b>学习计划</b><small>考试分值 · 每周安排 · 阶段计划</small></span><span class="chev">›</span></button>
     <button type="button" class="menurow" id="menuStats"><span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="qtx"><b>数据统计</b><small>累计打开与刷题人次</small></span><span class="chev">›</span></button>
   </div>
@@ -820,9 +820,9 @@ input,select,textarea{outline:none}
       <button class="btn ghost" id="refreshBankBtn">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn">检查更新</button>
     </div>
-    <button type="button" class="menurow" id="shareAppBtn"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></span><span class="qtx"><b>分享软件</b><small>只发一个链接，对方打开就能刷</small></span><span class="chev">›</span></button>
+    <button type="button" class="menurow" id="shareAppBtn"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></span><span class="qtx"><b>分享软件</b><small>点开选软件发送，对方打开链接就能刷</small></span><span class="chev">›</span></button>
     <textarea id="shareTextBox" class="hidden" readonly rows="4"></textarea>
-    <p class="note versionline" id="appVersion">当前版本 0.5.8</p>
+    <p class="note versionline" id="appVersion">当前版本 0.5.9</p>
   </div>
 
   <div class="card">
@@ -1652,8 +1652,17 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.5.8";
-var VERSION_URL="https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json";
+var APP_VERSION="0.5.9";
+/* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
+   明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
+   某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
+var VERSION_URLS=[
+  "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json",
+  "https://danzhao-beikao.pages.dev/version.json",
+  "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
+  "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
+  "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json"
+];
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
 var bridge=window.__dzBridge||null;
@@ -2733,10 +2742,12 @@ if($("mySecSave"))$("mySecSave").addEventListener("click",function(){
 });
 
 
-/* 分享软件：优先系统分享，不支持（含 APK WebView）时复制文案兜底 */
+/* 分享软件：点开先弹系统窗口选软件（微信/QQ 等）发送；
+   APK 内走原生桥 DanZhaoNative.shareText(text) 拉起安卓分享面板，
+   网页版走 navigator.share 系统分享面板，都不支持时才复制文案兜底 */
 var SHARE_TEXT="广西单招备考｜广西单招职业适应性测试刷题\n打开就能刷，安卓版在里面下载：\nhttps://danzhao-beikao.pages.dev";
 function copyShareText(){
-  function ok(){toast("分享文案已复制，粘贴发给同学就行 ✅");}
+  function ok(){toast("分享文案已复制，粘贴发送就行 ✅");}
   function manual(){
     var box=$("shareTextBox");
     if(box){box.value=SHARE_TEXT;box.classList.remove("hidden");box.focus();box.select();}
@@ -2757,12 +2768,18 @@ function copyShareText(){
   }else legacy();
 }
 if($("shareAppBtn"))$("shareAppBtn").addEventListener("click",function(){
+  /* 1) APK 内：原生桥弹安卓系统分享窗口，自己选微信/QQ 等软件 */
+  var native=window.DanZhaoNative;
+  if(native&&typeof native.shareText==="function"){
+    try{native.shareText(SHARE_TEXT);return;}catch(e){}
+  }
+  /* 2) 网页版：浏览器系统分享面板选软件 */
   if(navigator.share){
     navigator.share({title:"广西单招备考",text:SHARE_TEXT}).catch(function(e){
       if(e&&e.name==="AbortError")return; /* 用户自己取消，不打扰 */
       copyShareText();
     });
-  }else copyShareText();
+  }else copyShareText(); /* 3) 都不支持（如电脑浏览器）才复制文案 */
 });
 
 /* ---------- 软件自动更新检查（仅 APK 内） ---------- */
@@ -2774,33 +2791,58 @@ function cmpVer(a,b){
   }
   return 0;
 }
+var updateChecking=false;
 function checkUpdate(manual){
   if(!inApp){
     if(manual)toast("网页版打开就是最新版（当前 "+APP_VERSION+"），不用更新");
     return Promise.resolve(false);
   }
-  var versionUrl=VERSION_URL+"?t="+Date.now(); /* 带时间戳防缓存，避免有新版却误报已是最新版 */
-  return fetchT(versionUrl,{cache:"no-store"},10000)
-  .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
-  .then(function(data){
-    if(data&&data.version&&cmpVer(data.version,APP_VERSION)>0
-      &&typeof data.apk==="string"&&data.apk.indexOf("https://")===0){
-      var dismissed=load(UPDATE_DISMISS_KEY,null);
-      if(!manual&&dismissed&&dismissed.date===dayStr()&&dismissed.version===data.version)
-        return false;
-      pendingUpdate={version:String(data.version),apk:data.apk};
-      $("updateTitle").textContent="发现新版 "+data.version;
-      $("updateNotes").textContent=(data.notes?String(data.notes)+"　":"")
-        +"当前版本 "+APP_VERSION+"，点「立即更新」下载新版安装，账号和数据不会丢。";
-      if(window.__dzResetUpdateUI)window.__dzResetUpdateUI();
-      $("updateModal").classList.remove("hidden");
-      return true;
+  if(updateChecking){
+    if(manual)toast("正在检查更新，请稍等…");
+    return Promise.resolve(false);
+  }
+  updateChecking=true;
+  if(manual)toast("正在检查更新…");
+  return new Promise(function(resolve){
+    var total=VERSION_URLS.length,settled=0,okCount=0,best=null,done=false,graceTimer=null;
+    function finish(){
+      if(done)return;
+      done=true;updateChecking=false;
+      if(graceTimer)clearTimeout(graceTimer);
+      if(best&&cmpVer(best.version,APP_VERSION)>0){
+        var dismissed=load(UPDATE_DISMISS_KEY,null);
+        if(!manual&&dismissed&&dismissed.date===dayStr()&&dismissed.version===best.version){
+          resolve(false);return;
+        }
+        pendingUpdate={version:String(best.version),apk:best.apk};
+        $("updateTitle").textContent="发现新版 "+best.version;
+        $("updateNotes").textContent=(best.notes?String(best.notes)+"　":"")
+          +"当前版本 "+APP_VERSION+"，点「立即更新」下载新版安装，账号和数据不会丢。";
+        if(window.__dzResetUpdateUI)window.__dzResetUpdateUI();
+        $("updateModal").classList.remove("hidden");
+        resolve(true);return;
+      }
+      /* 所有地址都查完且没查到新版：至少一个地址通了才敢说已是最新版，全挂就报失败 */
+      if(manual)toast(okCount>0?("已是最新版 "+APP_VERSION+" ✅"):"检查更新失败，请检查网络后重试");
+      resolve(false);
     }
-    if(manual)toast("已是最新版 "+APP_VERSION+" ✅");
-    return false;
-  }).catch(function(){
-    if(manual)toast("检查更新失败，请检查网络后重试");
-    return false;
+    VERSION_URLS.forEach(function(base){
+      /* 每个地址都带时间戳+随机数并 no-store，绕开 WebView/CDN 缓存 */
+      var url=base+"?t="+Date.now()+"&r="+Math.floor(Math.random()*1000000000);
+      fetchT(url,{cache:"no-store"},8000)
+      .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
+      .then(function(data){
+        okCount++;
+        if(data&&data.version&&typeof data.apk==="string"&&data.apk.indexOf("https://")===0){
+          if(!best||cmpVer(data.version,best.version)>0)best=data; /* 取所有地址里最高的版本 */
+          /* 任一地址查到新版：只再等 1.2 秒看有没有更新的，然后立刻提示，不等慢/卡的地址 */
+          if(cmpVer(best.version,APP_VERSION)>0&&!graceTimer)
+            graceTimer=setTimeout(finish,1200);
+        }
+      })
+      .catch(function(){})
+      .then(function(){settled++;if(settled>=total)finish();});
+    });
   });
 }
 if($("updateNowBtn"))$("updateNowBtn").addEventListener("click",function(){
