@@ -1,1 +1,12 @@
-{"version":"0.6.3","apk":"https://danzhao-beikao.pages.dev/app.apk","apks":["https://danzhao-beikao.pages.dev/app.apk","https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@118241f55c6c03a913662ecd86752d1945ce7a55/danzhao/app.apk"],"notes":"iOS风格、排版优化"}
+{
+  "version": "0.6.4",
+  "versionCode": 21,
+  "apk": "https://danzhao-beikao.pages.dev/app.apk",
+  "apks": [
+    "https://danzhao-beikao.pages.dev/app.apk",
+    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@9c9f41b46366138b3bc9fcf167d0bba6a6b9bead/danzhao/app.apk"
+  ],
+  "sha256": "b0e73c1ff790845b3f50d79396f880afe551e68ceddc95b84b58096a000b80dc",
+  "size": 394180,
+  "notes": "安全修复、选项打乱、排版优化"
+}
