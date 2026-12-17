@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://danzhao-beikao.pages.dev/sitemap.xml
