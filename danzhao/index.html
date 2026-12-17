@@ -9,13 +9,13 @@
 <meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="data:,">
 <title>广西单招职业适应性测试刷题软件 - 广西单招备考</title>
-<meta name="description" content="广西单招职业适应性测试免费刷题软件：按广西统考大纲出题，信息技术、通用技术、音乐、美术、综合实践与劳动五科，题库1200道每天新增200道，每日76题300分整卷，错题本与解析，安卓和网页都能用。">
+<meta name="description" content="广西单招职业适应性测试免费刷题软件：按广西统考大纲出题，信息技术、通用技术、音乐、美术、综合实践与劳动五科，题库2200道每天新增200道，每日76题300分整卷，错题本与解析，安卓和网页都能用。">
 <meta name="keywords" content="广西单招,广西单招职业适应性测试,职业适应性测试,广西单招备考,单招刷题,广西单招题库,2027广西单招">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://danzhao-beikao.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="广西单招职业适应性测试刷题软件">
-<meta property="og:description" content="按广西统考大纲刷题，题库1200道每天新增200道，每日76题300分整卷，免费。">
+<meta property="og:description" content="按广西统考大纲刷题，题库2200道每天新增200道，每日76题300分整卷，免费。">
 <meta property="og:url" content="https://danzhao-beikao.pages.dev/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"广西单招备考","url":"https://danzhao-beikao.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Android, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"广西单招职业适应性测试刷题软件"}</script><style>/*防闪现：全部样式在head解析完前不画旧版绿色首屏*/html{background:#f2f2f7}html[data-theme="dark"]{background:#000}html.dz-boot body{visibility:hidden!important}#menuStatsCard:has(>#menuStats[style*="display: none"]){display:none!important}
 </style><script>(function(){var d=document.documentElement;d.classList.add('dz-boot');function r(){d.classList.remove('dz-boot');}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',r);else r();setTimeout(r,3000);})();</script>
@@ -4002,7 +4002,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
           <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)"><b>软件</b>　广西单招备考 <span id="aboutVersion" style="color:var(--muted)"></span></p>
           <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)"><b>考试</b>　2027年广西单招职业适应性测试</p>
           <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)"><b>科目</b>　信息技术 · 通用技术 · 音乐 · 美术 · 综合实践与劳动</p>
-          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)"><b>题库</b>　1200道，每天新增200道，每日一份整卷</p>
+          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)"><b>题库</b>　2200道，每天新增200道，每日一份整卷</p>
           <p style="margin:0;padding:10px 0;font-size:14px;line-height:1.6;color:var(--ink)"><b>官网</b>　danzhao-beikao.pages.dev</p>
         </div>
         <p style="margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--muted)">仿真题，不是真题。有问题点「反馈问题」。</p>
@@ -5715,6 +5715,18 @@ function loadExtraBank(){
   updateBankInfo();
 }
 var papersFetching=null;
+var BANK_DISMISS_KEY="danzhao_bank_dismiss_v1";
+function previewBankAdded(list){
+  if(!bridge||!bridge.bank||!Array.isArray(list))return 0;
+  var seen=Object.create(null),added=0;
+  bridge.bank().forEach(function(q){seen[stemKey(q)]=true;});
+  list.forEach(function(rawQ){
+    var q=dzCleanQ(rawQ);if(!q)return;
+    var k=stemKey(q);if(seen[k])return;
+    seen[k]=true;added++;
+  });
+  return added;
+}
 function fetchPapers(manual){
   if(papersFetching)return papersFetching;
   if(manual)$("dailyNote").textContent="正在刷新题库，联网拉取最新试卷…";
@@ -5740,7 +5752,13 @@ function fetchPapers(manual){
     })
     .then(function(data){
       var cleaned=cleanPapers(data);
-      var bankInfo2=mergeBank(cleaned?cleaned.bank:[]);
+      var freshCount=previewBankAdded(cleaned?cleaned.bank:[]);
+      var dismissed=load(BANK_DISMISS_KEY,null);
+      var askNew=!manual&&freshCount>0&&window.dzConfirm&&!(dismissed&&dismissed.date===dayStr()&&dismissed.version===(cleaned?cleaned.version:0));
+      var proceed=askNew?window.dzConfirm("发现 "+freshCount+" 道新题，更新后题库共 "+(bankTotal()+freshCount)+" 道。",{title:"有新题",confirmText:"立即更新",cancelText:"稍后"}):Promise.resolve(true);
+      return proceed.then(function(ok){
+      if(askNew&&!ok)save(BANK_DISMISS_KEY,{date:dayStr(),version:cleaned?cleaned.version:0});
+      var bankInfo2=ok?mergeBank(cleaned?cleaned.bank:[]):{added:0,total:bankTotal()};
       if(cleaned){papersData={version:cleaned.version,papers:cleaned.papers};save(PAPER_KEY,papersData);}
       var n=cleaned?cleaned.papers.length:0;
       var latest=n?cleaned.papers[0].date:"";
@@ -5750,6 +5768,7 @@ function fetchPapers(manual){
       if(manual)toast(bankInfo2.added?("已更新：题库共"+bankInfo2.total+"道（新增"+bankInfo2.added+"道）"
         +(n?"，共"+n+"套每日试卷"+(latest?"，最新日期"+latest:""):"")):"暂无新题");
       return cleaned;
+      });
     })
     .catch(function(){
       renderPapers(papersData&&papersData.papers.length
