@@ -22,8 +22,9 @@
 /* 夜间模式：默认跟随系统，可在「我的」切跟随系统/浅色/深色并记住（danzhao_theme_v1） */
 var KEY='danzhao_theme_v1',mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 function mode(){try{var m=localStorage.getItem(KEY);return(m==='light'||m==='dark'||m==='system')?m:'system';}catch(e){return 'system';}}
-function apply(){var m=mode(),dark=m==='dark'||(m==='system'&&!!(mq&&mq.matches));d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-mode',m);var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#000000':'#f2f2f7');var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.setAttribute('content',dark?'dark':'light');if(window.__dzThemeSync)window.__dzThemeSync();}
-window.__dzTheme={mode:mode,apply:apply,set:function(m){try{localStorage.setItem(KEY,m);}catch(e){}apply();}};
+function sysDark(){return typeof window.__dzSystemDark==='boolean'?window.__dzSystemDark:!!(mq&&mq.matches);}
+function apply(){var m=mode(),dark=m==='dark'||(m==='system'&&sysDark());d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-mode',m);var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#000000':'#f2f2f7');var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.setAttribute('content',dark?'dark':'light');if(window.__dzThemeSync)window.__dzThemeSync();try{if(window.DanZhaoNative&&DanZhaoNative.setThemeDark)DanZhaoNative.setThemeDark(dark);}catch(e){}}
+window.__dzTheme={mode:mode,apply:apply,set:function(m){try{localStorage.setItem(KEY,m);}catch(e){}apply();},applySystem:function(dark){window.__dzSystemDark=!!dark;apply();}};
 if(mq){var onCh=function(){if(mode()==='system')apply();};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
 apply();})();</script>
 <style>html.in-app #apkBtn{display:none!important}html.dz-autologin #authGate,html.dz-start #authGate{display:none!important}html.in-app #landing{display:none!important}</style>
@@ -376,7 +377,7 @@ input,select,textarea{outline:none}
 .gatebox input:focus,.card label.field input:focus,.gatebox select:focus,.card select:focus{outline:none;border-color:rgba(53,201,171,.65);box-shadow:0 0 0 3px rgba(29,183,154,.14)}
 .toast{z-index:60}
 @media(prefers-reduced-motion:reduce){button:active,.btn:active,.chip:active,.opt:active,nav button:active{transform:none}}
-/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.10.apk，App 内隐藏） */
+/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.12.apk，App 内隐藏） */
 .apkdl{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
 .apkdl:active{transform:scale(.98);filter:brightness(1.12)}
 /* 今日任务直达按钮 */
@@ -3347,6 +3348,12 @@ input,select,textarea{font-size:16px!important}
   #quizPlay .opt,#dailyPlay .opt,#examPlay .opt{min-height:68px!important;padding:16px 20px!important}
 }
 </style>
+<style id="dzTaskCheckTransparent">
+/* 今日任务选择框透明：无填充底色，只留边框；勾选后透明底+蓝色对号 */
+#todayTaskCard .task input[type="checkbox"]{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:2px solid var(--muted,#8e8e93)!important;border-radius:6px!important;box-shadow:none!important;cursor:pointer}
+#todayTaskCard .task input[type="checkbox"]:checked{background:transparent!important;background-color:transparent!important;border-color:var(--blue,#007aff)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007aff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important;background-size:16px 16px!important;background-position:center!important;background-repeat:no-repeat!important}
+html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{border-color:#0a84ff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a84ff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important}
+</style>
 </head>
 <body>
 <div id="landing">
@@ -3367,7 +3374,7 @@ input,select,textarea{font-size:16px!important}
       <div class="landing-feat"><span class="landing-fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span><b>不用注册也能刷</b></div>
     </div>
     <button class="landing-btn enter" id="landingEnter" type="button">网页版刷题</button>
-    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.10.apk">下载安卓版</a>
+    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.12.apk">下载安卓版</a>
     <button class="landing-login" id="landingLogin" type="button">已有账号，登录</button>
     <p class="landing-note" id="landingVersion">当前版本 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
@@ -3445,7 +3452,7 @@ input,select,textarea{font-size:16px!important}
         <div id="stageNow"></div>
       </div>
     </div>
-    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.10.apk">下载安卓版</a>
+    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.12.apk">下载安卓版</a>
   </div>
   
 
@@ -3808,6 +3815,8 @@ input,select,textarea{font-size:16px!important}
     <button type="button" class="menurow" id="shareAppBtn"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></span><span class="qtx"><b>分享软件</b></span><span class="chev">›</span></button>
     <textarea id="shareTextBox" class="hidden" readonly rows="4"></textarea>
     <a class="menurow" id="officialSiteBtn" href="https://danzhao-beikao.pages.dev" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="qtx"><b>访问官网</b></span><span class="chev">›</span></a>
+    <a class="menurow" id="backupSiteBtn" href="https://liaojiazhou.github.io/guangxidanzhaobeikao/danzhao/" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="qtx"><b>访问备用官网</b></span><span class="chev">›</span></a>
+    <a class="menurow" id="backupSite2Btn" href="https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/index.html" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qtx"><b>访问备用官网2</b></span><span class="chev">›</span></a>
     <div id="feedbackWrap">
       <button type="button" class="menurow" id="feedbackToggle" aria-expanded="false"><span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><span class="qtx"><b>反馈问题</b></span><span class="chev">›</span></button>
       <div id="feedbackEditor" class="subeditor hidden">
@@ -4019,7 +4028,7 @@ window.__dzExplain=function(q,chosen,ok,hideAnswer){
    两条都不通就保留本地得分点分数（离线兜底）。 */
 var GRADE_URLS=[
 "https://koxqndylpugndcpoebgr.supabase.co/functions/v1/grade-answer",
-"https://danzhao-beikao.pages.dev/api/sb/functions/v1/grade-answer"
+"https://danzhao-beikao.pages.dev/api/sb/functions/v1/grade-answer","https://danzhao-beikao.pages.dev/api/sb2/functions/v1/grade-answer"
 ];
 var GRADE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtveHFuZHlscHVnbmRjcG9lYmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTkxMTYsImV4cCI6MjExMjk3NTExNn0.f3CUwuCgysGHuhy8IgIHnO0CrAVAHf95xcDlDNF-SV0";
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -4349,7 +4358,7 @@ return html;
 }
 
 function setStatus(text){
-var els=[document.getElementById("dzGradeStatus"),document.getElementById("dzGradeStatus2")];
+var els=[document.getElementById("dzGradeStatus"),document.getElementById("dzGradeStatus2"),document.getElementById("dzGradeStatus3")];
 var el=null;
 for(var i=0;i<els.length;i++){if(els[i]&&els[i].offsetParent!==null){el=els[i];break;}}
 if(!el)el=els[0]||els[1];
@@ -4443,16 +4452,16 @@ var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im
    现在几条镜像并行拉、取版本号最高的那份，某条连不上不影响其他条。 */
 var PAPERS_URLS=[
   "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
-  "https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
+  "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/questions.json","https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
   "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
-  "https://fastly.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
+  "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/questions.json","https://fastly.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
   "https://testingcf.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
-  "https://testingcf.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
+  "https://testingcf.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/questions.json","https://testingcf.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
   "https://danzhao-beikao.pages.dev/questions.json",
   "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/questions.json",
-  "https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
+  "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/questions.json","https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/questions.json",
   "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/questions.json",
-  "https://raw.githubusercontent.com/liaojiazhou/MyQzoneApp/main/danzhao/questions.json"
+  "https://raw.githubusercontent.com/liaojiazhou/guangxidanzhaobeikao/main/danzhao/questions.json","https://raw.githubusercontent.com/liaojiazhou/MyQzoneApp/main/danzhao/questions.json"
 ];
 var LB_KEY="danzhao_lb_v1",PAPER_KEY="danzhao_papers_v1",DONE_KEY="danzhao_papers_done_v1";
 var SUBJ={it:"信息技术",tech:"通用技术",music:"音乐",art:"美术",labour:"综合实践与劳动"};
@@ -4480,9 +4489,10 @@ function sbHeaders(extra){var h={apikey:KEY,Authorization:"Bearer "+KEY};if(extr
    备用转发没部署时官网会返回网页 HTML，这里识别出来当失败，不会把网页当接口数据。
    两条都不通就抛错，调用方走本地兜底（同步存本机待重试、排行榜显示本机数据）。 */
 var SB_BACKUP="https://danzhao-beikao.pages.dev/api/sb";
-var sbUseBackup=false;
+var SB_BACKUP2="https://danzhao-beikao.pages.dev/api/sb2";
+var sbUseBackup="";
 function sbFetch(path,opt,ms){
-  var bases=sbUseBackup?[SB_BACKUP,SB]:[SB,SB_BACKUP];
+  var bases=sbUseBackup===SB_BACKUP?[SB_BACKUP,SB_BACKUP2,SB]:(sbUseBackup===SB_BACKUP2?[SB_BACKUP2,SB,SB_BACKUP]:[SB,SB_BACKUP,SB_BACKUP2]);
   var method=((opt&&opt.method)||"GET").toUpperCase();
   var prefer=(opt&&opt.headers&&opt.headers.Prefer)||"";
   /* 超时重试只对幂等请求：GET、PUT、upsert。登录/注册/刷新令牌超时后不盲目重发，
@@ -4494,7 +4504,7 @@ function sbFetch(path,opt,ms){
       var ct=(r.headers&&r.headers.get&&r.headers.get("content-type"))||"";
       if(ct.indexOf("text/html")!==-1)throw new Error("not-api");
       if(r.status>=500&&i+1<bases.length)return attempt(i+1);
-      sbUseBackup=bases[i]===SB_BACKUP;
+      sbUseBackup=(bases[i]===SB_BACKUP||bases[i]===SB_BACKUP2)?bases[i]:"";
       return r;
     }).catch(function(e){
       if(i+1<bases.length&&(!e||!e.timeout||retryOnTimeout))return attempt(i+1);
@@ -4900,7 +4910,7 @@ function dzCleanQ(q){
   if(!Number.isInteger(q[4])||q[4]<0||q[4]>=q[3].length)return null;
   if(!q[2].trim()||q[2].length>2000||q[1].length>100||q[5].length>3000)return null;
   var out=[subj,q[1].trim(),q[2].trim(),q[3].map(function(x){return x.trim();}),q[4],q[5].trim()];
-  if(q[6]==="judge")out.push("judge");
+  if(q[6]==="judge"||(typeof q[6]==="string"&&/^comp:[A-Za-z0-9_-]{1,64}$/.test(q[6])))out.push(q[6]);
   return out;
 }
 function validQ(q){return !!dzCleanQ(q);}
@@ -5174,7 +5184,7 @@ function finishPaper(){
       :"答对 "+objRight+" / "+total+" 题，正确率 "+Math.round(objRight/total*100)+"%";
     var d=$("dDone");d.classList.remove("hidden");
     d.innerHTML='<div class="empty" style="padding:14px 6px"><b style="font-size:20px;color:var(--ink)">本卷完成 🎉</b><br>'+head
-      +'<div id="dzGradeStatus" class="note"></div><br>'+(realMe?"成绩已计入排行榜（最多30秒后上报）。":"成绩已存在这台设备，登录后会合并并计入排行榜。")+"</div>"
+      +'<div id="dzGradeStatus3" class="note"></div><br>'+(realMe?"成绩已计入排行榜（最多30秒后上报）。":"成绩已存在这台设备，登录后会合并并计入排行榜。")+"</div>"
       +'<div class="row"><button class="btn ghost" id="dAgain">再做一次</button><button class="btn" id="dBack">返回</button></div>'
       +"<h3>逐题解析</h3>"+review
       +'<div class="row"><button class="btn ghost" id="dAgain2">再做一次</button><button class="btn" id="dBack2">返回</button></div>';
@@ -5214,22 +5224,22 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.11";
+var APP_VERSION="0.6.12";window.__dzAppVersion=APP_VERSION;
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
 var VERSION_URLS=[
   "https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
+  "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/version.json","https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
   "https://fastly.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://fastly.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
+  "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/version.json","https://fastly.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
   "https://testingcf.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://testingcf.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
+  "https://testingcf.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/version.json","https://testingcf.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
   "https://danzhao-beikao.pages.dev/version.json",
   "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/version.json",
-  "https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
+  "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/version.json","https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/version.json",
   "https://raw.githubusercontent.com/17677077783/MyQzoneApp/main/danzhao/version.json",
-  "https://raw.githubusercontent.com/liaojiazhou/MyQzoneApp/main/danzhao/version.json"
+  "https://raw.githubusercontent.com/liaojiazhou/guangxidanzhaobeikao/main/danzhao/version.json","https://raw.githubusercontent.com/liaojiazhou/MyQzoneApp/main/danzhao/version.json"
 ];
 var CLOUD_KEY="danzhao_cloud_v1",SYNC_KEY="danzhao_sync_v1",UPDATE_DISMISS_KEY="danzhao_update_dismissed_v1",CLOUD_USERS_KEY="danzhao_cloud_users_v1";
 var GUEST_USER="__guest__";
@@ -7807,7 +7817,7 @@ window.__dzShowSub=showSub;
       ev.preventDefault();
       var href=a.getAttribute('href')||'/app.apk';
       var name=apkFileName(typeof APP_VERSION!=='undefined'?APP_VERSION:'');
-      var urls=[href,'https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk','https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/app.apk'];
+      var urls=[href,'https://gcore.jsdelivr.net/gh/17677077783/MyQzoneApp@main/danzhao/app.apk','https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/app.apk','https://gcore.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@main/danzhao/app.apk'];
       if(typeof toast==='function')toast('正在下载 '+name+' …');
       function save(blob){
         var u=URL.createObjectURL(blob);
@@ -7964,7 +7974,7 @@ window.__dzShowSub=showSub;
       var ans=state.answers[i],cls="qnum",label="第"+(i+1)+"题";
       if(ans!=null){
         done++;
-        var q=window.Q&&window.Q[state.list[i]];
+        var _bank=null;try{_bank=window.__dzBridge&&window.__dzBridge.bank?window.__dzBridge.bank():null;}catch(e){}var q=_bank&&_bank[state.list[i]];
         var right=q&&ans===q[4];
         cls+=right?" right":" wrong";
         label+=right?"，已答对":"，已答错";
@@ -8458,6 +8468,7 @@ window.__dzSha256=window.__dzSha256||async function(t){
 var OWNER_HASH="f0e7f6b2e76198d434f5c2ac242292fdd54c828622070f5346d9d81af1df9305",isOwner=false;
 async function sha(t){return window.__dzSha256(t);}
 async function gate(){
+ try{if(localStorage.getItem("danzhao_intentional_logout_v1")){isOwner=false;var _m=document.getElementById("menuStats");if(_m)_m.style.display="none";return false;}}catch(e){}
  var u="";try{u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||(typeof currentUser==="function"&&currentUser())||"";if(u==="__guest__")u="";
   if(!u){var _c=JSON.parse(localStorage.getItem("danzhao_cloud_v1")||"null");if(_c&&_c.username)u=_c.username;}
   if(!u){var _a=JSON.parse(localStorage.getItem("danzhao_accounts_v1")||"null")||{};var _us=Object.keys(_a.users||{}).filter(function(n){return n!=="__guest__";});
@@ -8478,10 +8489,12 @@ async function detailed(){
   var cloud=window.__dzCloud;if(!cloud||!cloud.sbFetch)throw new Error("cloud-not-ready");
   var r;try{r=await cloud.sbFetch("/rest/v1/leaderboard?select=username,total,correct,day,month,updated_at&day=neq.1970-01-01&order=day.desc&limit=5000",{headers:cloud.sbHeaders(),cache:"no-store"},12000);}catch(e1){await new Promise(function(res){setTimeout(res,800);});r=await cloud.sbFetch("/rest/v1/leaderboard?select=username,total,correct,day,month,updated_at&day=neq.1970-01-01&order=day.desc&limit=5000",{headers:cloud.sbHeaders(),cache:"no-store"},12000);}
   if(!r.ok)throw 0;var rows=await r.json();
+  /* 同账号同日改显示名/头像会多行：按账号+日期取最大一行去重，防统计翻倍 */
+  (function(){var _by=Object.create(null),_out=[];rows.forEach(function(x){var _p=String(x.username||"").split("\u0001"),_n=_p[1]||_p[0];if(!_n||!/^\d{4}-\d{2}-\d{2}$/.test(x.day||"")){_out.push(x);return;}var _k=_n+"|"+x.day,_prev=_by[_k];if(!_prev){_by[_k]=x;_out.push(x);return;}var _a=+x.total||0,_b=+_prev.total||0;if(_a>_b||(_a===_b&&(+x.correct||0)>(+_prev.correct||0))){_out[_out.indexOf(_prev)]=x;_by[_k]=x;}});rows=_out;})();
   var today=new Date(),iso=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");},t=iso(today),mo=t.slice(0,7);
   var users=Object.create(null),dayMap=Object.create(null),tot=0,cor=0,tTot=0,tCor=0,mTot=0,mCor=0;
   rows.forEach(function(x){var parts=String(x.username||"").split("\u0001");var name=parts[1]||parts[0];var label=parts[0]||name;if(!name)return;var a=Math.max(0,Math.min(100000,Math.floor(+x.total)||0)),c=Math.max(0,Math.min(a,Math.floor(+x.correct)||0));if(!/^\d{4}-\d{2}-\d{2}$/.test(x.day||""))return;tot+=a;cor+=c;
-   users[name]=users[name]||{total:0,correct:0,days:0,last:"",label:label};if(x.day>=users[name].last)users[name].label=label;users[name].total+=a;users[name].correct+=c;users[name].days++;if(x.day>users[name].last)users[name].last=x.day;
+   users[name]=users[name]||{total:0,correct:0,days:0,last:"",label:label,daySet:Object.create(null)};if(x.day>=users[name].last)users[name].label=label;users[name].total+=a;users[name].correct+=c;if(!users[name].daySet[x.day]){users[name].daySet[x.day]=1;users[name].days++;}if(x.day>users[name].last)users[name].last=x.day;
    dayMap[x.day]=dayMap[x.day]||{total:0,correct:0,users:Object.create(null)};dayMap[x.day].total+=a;dayMap[x.day].correct+=c;dayMap[x.day].users[name]=1;
    if(x.day===t){tTot+=a;tCor+=c;} if(String(x.month||x.day).slice(0,7)===mo){mTot+=a;mCor+=c;}});
   var names=Object.keys(users),activeToday=dayMap[t]?Object.keys(dayMap[t].users).length:0;
@@ -8518,7 +8531,7 @@ gate();setInterval(gate,2000);
    统计页只有小川账号能拉列表（服务端再验一次）。IP 不进公开排行榜表。 */
 (function(){
 var OWNER_HASH="f0e7f6b2e76198d434f5c2ac242292fdd54c828622070f5346d9d81af1df9305";
-var REPORT_KEY="danzhao_ip_report_v2",GUEST_KEY="danzhao_guest_ip_report_v2",VISITOR_KEY="danzhao_visitor_id_v1",IPINFO_KEY="danzhao_last_ip_info_v1",lastTry=0,guestLastTry=0,loading=false,loadedAt=0,lastBeat=0;
+var forceRelogin=false,REPORT_KEY="danzhao_ip_report_v2",GUEST_KEY="danzhao_guest_ip_report_v2",VISITOR_KEY="danzhao_visitor_id_v1",IPINFO_KEY="danzhao_last_ip_info_v1",lastTry=0,guestLastTry=0,loading=false,loadedAt=0,lastBeat=0;
 function sess(){
  try{var s=JSON.parse(localStorage.getItem("danzhao_cloud_v1")||"null");if(s&&s.username&&s.access_token)return s;}catch(e){}
  try{var b=JSON.parse(localStorage.getItem("danzhao_cloud_backup_v1")||"null");if(b&&b.username&&b.access_token)return b;}catch(e){}
@@ -8577,9 +8590,12 @@ async function lookupIp(){
   var d=await r.json();
   if(d&&d.success&&d.ip){var _i={ip:d.ip,region:[d.country,d.region,d.city].filter(Boolean).join(" · "),isp:(d.connection&&(d.connection.isp||d.connection.org))||""};try{localStorage.setItem(IPINFO_KEY,JSON.stringify(_i));}catch(e){}return _i;}
  }catch(e){}
- var r2=await fetch("https://api.ipapi.is/",{cache:"no-store"});
- var d2=await r2.json();
- if(d2&&d2.ip){var _i2={ip:d2.ip,region:[d2.country,d2.region,d2.city].filter(Boolean).join(" · "),isp:String(d2.asn||"").replace(/^AS\d+\s*/,"")};try{localStorage.setItem(IPINFO_KEY,JSON.stringify(_i2));}catch(e){}return _i2;}
+ try{
+  var r2=await fetch("https://api.ipapi.is/",{cache:"no-store"});
+  var d2=await r2.json();
+  if(d2&&d2.ip){var _i2={ip:d2.ip,region:[d2.country,d2.region,d2.city].filter(Boolean).join(" · "),isp:String(d2.asn||"").replace(/^AS\d+\s*/,"")};try{localStorage.setItem(IPINFO_KEY,JSON.stringify(_i2));}catch(e){}return _i2;}
+ }catch(e){}
+ try{var r3=await fetch("https://ipapi.co/json/",{cache:"no-store"});var d3=await r3.json();if(d3&&d3.ip){var _i3={ip:d3.ip,region:[d3.country_name,d3.region,d3.city].filter(Boolean).join(" · "),isp:d3.org||""};try{localStorage.setItem(IPINFO_KEY,JSON.stringify(_i3));}catch(e){}return _i3;}}catch(e){}
  throw new Error("ip-lookup-failed");
 }
 
@@ -8780,6 +8796,7 @@ window.addEventListener("online",retryPendingFeedback);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")retryPendingFeedback();});
 function fmtTime(t){var d=new Date(t);if(isNaN(d))return"";var p=function(n){return String(n).padStart(2,"0");};return (d.getMonth()+1)+"月"+d.getDate()+"日 "+p(d.getHours())+":"+p(d.getMinutes());}
 function ownerAccount(){
+ try{if(localStorage.getItem("danzhao_intentional_logout_v1"))return "";}catch(e){}
  var s=sess();if(s&&s.username)return s.username;
  try{var u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||"";if(u&&u!=="__guest__")return u;}catch(e){}
  try{var a=JSON.parse(localStorage.getItem("danzhao_accounts_v1")||"null")||{},us=Object.keys(a.users||{}).filter(function(n){return n!=="__guest__";});
@@ -8794,6 +8811,63 @@ function fillOwnIp(){
  if(info&&info.ip)return;
  lookupIp().then(function(i){var el=document.getElementById("dzOwnIpLine");if(el)el.innerHTML="IP "+esc(i.ip)+(i.region?" · "+esc(i.region):"")+(i.isp?" · 运营商："+esc(i.isp):"")+"<br>设备："+esc(dzDevice())+" · "+(/DanZhaoApp/.test(navigator.userAgent||"")?"软件版":"网页版");}).catch(function(){var el=document.getElementById("dzOwnIpLine");if(el)el.innerHTML="IP 获取失败，检查网络后点刷新<br>设备："+esc(dzDevice());});
 }
+function saveCloudSession(sess){
+ try{localStorage.setItem("danzhao_cloud_v1",JSON.stringify(sess));}catch(e){}
+ try{localStorage.setItem("danzhao_cloud_backup_v1",JSON.stringify(sess));localStorage.setItem("danzhao_last_account_v1",sess.username);localStorage.removeItem("danzhao_intentional_logout_v1");}catch(e){}
+ try{var n=window.DanZhaoNative;if(n&&n.saveAuthState)n.saveAuthState(JSON.stringify(sess));}catch(e){}
+}
+async function restoreCloudSession(acct,skipAccess){
+ if(!cloud()||!cloud().sbFetch)return false;
+ var cands=[];
+ ["danzhao_cloud_v1","danzhao_cloud_backup_v1"].forEach(function(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");if(v)cands.push(v);}catch(e){}});
+ try{var n=window.DanZhaoNative;if(n&&n.getAuthState){var raw=n.getAuthState();if(raw)cands.push(JSON.parse(raw));}}catch(e){}
+ for(var i=0;i<cands.length;i++){
+  var c=cands[i];
+  if(!c||c.username!==acct)continue;
+  if(c.access_token&&!skipAccess){saveCloudSession(c);return true;}
+  if(!c.refresh_token)continue;
+  try{
+   var r=await cloud().sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",
+    headers:cloud().sbHeaders({"Content-Type":"application/json"}),
+    body:JSON.stringify({refresh_token:c.refresh_token}),cache:"no-store"},10000);
+   var d=await r.json().catch(function(){return null;});
+   if(r.ok&&d&&d.access_token){
+    c.access_token=d.access_token;if(d.refresh_token)c.refresh_token=d.refresh_token;
+    c.expires_at=Date.now()+((d.expires_in||3600)*1000);saveCloudSession(c);return true;
+   }
+  }catch(e){}
+ }
+ return false;
+}
+async function reloginCloud(acct,password,btn){
+ var msg=document.getElementById("dzIpReloginMsg");
+ acct=String(acct||"").trim().toLowerCase();
+ if(!acct){if(msg)msg.textContent="先在上面一框输入账号。";return;}
+ if(!password){if(msg)msg.textContent="再在下面一框输入密码。";return;}
+ if(btn){btn.disabled=true;btn.textContent="登录中…";}
+ try{
+  var r=await cloud().sbFetch("/auth/v1/token?grant_type=password",{method:"POST",
+   headers:cloud().sbHeaders({"Content-Type":"application/json"}),
+   body:JSON.stringify({email:acct+"@danzhao.local",password:password}),cache:"no-store"},12000);
+  var d=await r.json().catch(function(){return null;});
+  if(!r.ok||!d||!d.access_token)throw new Error("bad-password");
+  var meta=(d.user&&d.user.user_metadata)||{};
+  saveCloudSession({access_token:d.access_token,refresh_token:d.refresh_token||"",
+   user_id:d.user&&d.user.id,username:acct,
+   displayName:meta.display_name||meta.displayName||"",
+   displayNameAt:meta.display_name_at||0,
+   avatar:(typeof meta.avatar==="string"&&meta.avatar.indexOf("preset:")===0)?meta.avatar:"",
+   avatarAt:meta.avatar_at||0,
+   expires_at:Date.now()+((d.expires_in||3600)*1000)});
+  forceRelogin=false;var box=document.getElementById("dzIpStats");if(box)box.dataset.state="";
+  /* 主模块 session 是内存变量，只写 localStorage 同步仍会被拒：重载一次让全站读到新令牌 */
+  try{sessionStorage.setItem("dz_relogin_done","1");}catch(e){}
+  location.reload();
+ }catch(e){
+  if(msg)msg.textContent="登录没成功，检查账号、密码和网络再试。";
+  if(btn){btn.disabled=false;btn.textContent="补登录";}
+ }
+}
 async function loadIpList(force){
  if(loading)return;
  var view=document.getElementById("view-stats");
@@ -8801,13 +8875,30 @@ async function loadIpList(force){
  var acct=ownerAccount();
  if(!acct||(await sha(String(acct)))!==OWNER_HASH){var old=document.getElementById("dzIpStats");if(old)old.remove();return;}
  var box=document.getElementById("dzIpStats");
- if(!box){box=document.createElement("div");box.id="dzIpStats";var card=document.querySelector("#view-stats .card");if(!card)return;var _a=document.getElementById("dzAllStats")||document.getElementById("dzDetailStats");var _r=card.querySelector(".row");if(_a)card.insertBefore(box,_a);else if(_r)card.insertBefore(box,_r);else card.appendChild(box);}
+ if(!box){box=document.createElement("div");box.id="dzIpStats";var card=document.querySelector("#view-stats .card");if(!card)return;var _r=card.querySelector(".row");if(_r)card.insertBefore(box,_r);else card.appendChild(box);}
  var s=sess();
- if(!s||s.username!==acct||!s.access_token){
-  if(force||box.dataset.state!=="no-session"){
-   box.dataset.state="no-session";
-   box.innerHTML='<h3>访问 IP 与设备（仅你可见）</h3>'+ownCardHtml()+'<p class="muted">当前在线、全部用户 IP、地址、运营商要登录后才能拉。你的登录状态已过期或还没同步到云端，去「我的」重新登录一次，再回来点刷新，这里就会显示全部。</p>';
-   fillOwnIp();
+ if(!s||s.username!==acct||!s.access_token||forceRelogin){
+  /* 本机账号还在但云端令牌丢了（界面显示已登录、登录框被隐藏，没法去「我的」重登）：
+     先试着用备份/原生保存的刷新令牌自动恢复，恢复不了就在这里输密码补一次云端登录。 */
+  if(box.dataset.state!=="restoring"){
+   box.dataset.state="restoring";
+   restoreCloudSession(acct,forceRelogin).then(function(ok){if(ok)forceRelogin=false;
+    if(ok){box.dataset.state="";loadIpList(true);return;}
+    box.dataset.state="no-session";
+    box.innerHTML='<h3>访问 IP 与设备（仅你可见）</h3>'+ownCardHtml()
+     +'<p class="muted">登录用户、游客访问要云端登录后才能拉。这台设备本机账号还在，但云端令牌丢了，所以这里没显示。上面一框是账号（已帮你填好），下面一框输密码，补一次登录（不用退出），登录用户和游客就会出来。</p>'
+     +'<div style="display:flex;flex-direction:column;gap:8px">'
+     +'<input id="dzIpReloginAcct" type="text" placeholder="账号" autocomplete="username" value="'+esc(acct)+'" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#8884);background:transparent;color:inherit;font-size:15px">'
+     +'<div class="row" style="gap:8px;align-items:center"><input id="dzIpReloginPw" type="password" placeholder="密码" autocomplete="current-password" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#8884);background:transparent;color:inherit;font-size:15px"><button id="dzIpReloginBtn" class="btn primary" type="button">补登录</button></div>'
+     +'</div>'
+     +'<p class="muted" id="dzIpReloginMsg"></p>';
+    fillOwnIp();
+    var btn=document.getElementById("dzIpReloginBtn"),pw=document.getElementById("dzIpReloginPw"),ac=document.getElementById("dzIpReloginAcct");
+    function go(){reloginCloud(ac?ac.value:acct,pw?pw.value:"",btn);}
+    if(btn)btn.addEventListener("click",go);
+    if(pw)pw.addEventListener("keydown",function(e){if(e.key==="Enter")go();});
+    if(ac)ac.addEventListener("keydown",function(e){if(e.key==="Enter"&&pw)pw.focus();});
+   });
   }
   return;
  }
@@ -8817,19 +8908,13 @@ async function loadIpList(force){
  try{
   var data=await callFn("list");
   var rows=data.rows||[],guests=data.guests||[],online=data.online||null,feedback=data.feedback||[];loadedAt=Date.now();box.dataset.state="loaded";
-  var feedbackHtml='<h3>用户反馈（仅你可见）'+(feedback.length?' · '+feedback.length+' 条':'')+'</h3>'+(feedback.length?feedback.map(function(x){
-      return '<p class="muted"><b>'+esc(x.category||"问题")+'</b> · '+esc(fmtTime(x.created_at))+' · '+esc(x.display_name||x.account||"游客")+(x.platform?"（"+(x.platform==="app"?"软件版":"网页版")+(x.app_version?" "+esc(x.app_version):"")+"）":"")
-       +'<br>'+esc(x.content).replace(/\n/g,"<br>")
-       +(x.contact?'<br>联系方式：'+esc(x.contact):"")
-       +(x.region?'<br>'+esc(x.region):"")+'</p>';
-    }).join(""):'<p class="muted">还没有反馈。</p>');
-  if(!rows.length&&!guests.length){box.innerHTML=feedbackHtml+'<h3>访问 IP 与设备（仅你可见）</h3>'+ownCardHtml()+'<p class="muted">当前在线 '+(online?online.total:0)+' 人。还没有访问记录，用户或游客打开新版后会自动上报，你自己的也会记。</p>';fillOwnIp();return;}
+  if(!rows.length&&!guests.length){box.innerHTML='<h3>访问 IP 与设备（仅你可见）</h3>'+ownCardHtml()+'<p class="muted">当前在线 '+(online?online.total:0)+' 人。还没有访问记录，用户或游客打开新版后会自动上报，你自己的也会记。</p>';fillOwnIp();return;}
   var regions=Object.create(null);
   rows.concat(guests).forEach(function(x){var rg=String(x.region||"未知地区");regions[rg]=(regions[rg]||0)+1;});
   var top=Object.keys(regions).sort(function(a,b){return regions[b]-regions[a];}).slice(0,8);
   function line(x){return '<span class="dz-ip-meta">'+(x.online?"🟢 在线":"⚪ 离线")+" · IP "+esc(x.ip||"未知")+"<br>地区："+esc(x.region||"未知地区")+(x.isp?" · 运营商："+esc(x.isp):"")+"<br>设备："+esc(x.device||"旧版未上报（打开新版后显示）")+" · "+(x.platform==="app"?"软件版":"网页版")+(x.app_version?" "+esc(x.app_version):"")+"<br>最近活跃："+esc(fmtTime(x.updated_at))+"</span>";}
   var ownHtml=ownCardHtml();
-  box.innerHTML=feedbackHtml+'<h3>访问 IP 与设备（仅你可见）</h3>'+ownHtml
+  box.innerHTML='<h3>访问 IP 与设备（仅你可见）</h3>'+ownHtml
    +'<p class="muted"><b>当前在线 '+(online?online.total:0)+' 人</b>（登录 '+(online?online.users:0)+' · 游客 '+(online?online.guests:0)+'，近2分钟有心跳）</p>'
    +'<p class="muted">累计登录用户 '+rows.length+' 人，游客 '+guests.length+' 人。地区分布：'+top.map(function(rg){return esc(rg)+" "+regions[rg]+"人";}).join("；")+'</p>'
     +(rows.length?'<h3>登录用户（'+rows.length+'）</h3>'+rows.map(function(x){
@@ -8839,23 +8924,24 @@ async function loadIpList(force){
       return '<div class="dz-ip-card"><b>游客'+(i+1)+'</b><br>'+line(x)
        +'<br><span class="dz-ip-meta">访问次数：'+esc(x.visits||1)+(x.first_seen?" · 首次："+esc(fmtTime(x.first_seen)):"")+'</span></div>';
     }).join(""):"")
-   +'<p class="muted">地区是 IP 大概位置，不准到具体地址；用 VPN 时显示的是 VPN 出口。游客按这台设备的匿名标识去重，清缓存会算新游客。</p>';
+   +'<p class="muted">地区是 IP 大概位置，不准到具体地址；网络出口不同时显示的位置也会不同。游客按这台设备的匿名标识去重，清缓存会算新游客。</p>';
  }catch(e){
   box.dataset.state="error";loadedAt=Date.now();
+  if(e&&(e.status===401||e.status===403)){forceRelogin=true;box.dataset.state="";setTimeout(function(){loadIpList(true);},60);return;}
   box.innerHTML='<h3>访问 IP 与设备（仅你可见）</h3>'+ownCardHtml()+'<p class="muted">'
-   +((e&&e.status===404)?"服务端还没部署，部署后这里会显示。":(e&&e.status===401||e&&e.status===403)?"登录状态过期了，去「我的」重新登录一次，再回来点刷新。":"全部用户 IP 加载失败，点刷新重试；本机 IP 和设备在上面。")+'</p>';fillOwnIp();
+   +((e&&e.status===404)?"服务端还没部署，部署后这里会显示。":"全部用户 IP 加载失败，点刷新重试；本机 IP 和设备在上面。")+'</p>';fillOwnIp();
  }finally{loading=false;}
 }
 document.addEventListener("click",function(e){
  if(e.target.closest&&e.target.closest("#statRefresh,#menuStats,#goStats")){
   /* 进统计先把本机待发反馈补发出去，再拉列表，免得刚提交的反馈看不到 */
-  setTimeout(async function(){try{await retryPendingFeedback();}catch(err){}loadIpList(true);},400);
+  retryPendingFeedback().catch(function(){});setTimeout(function(){loadIpList(true);},400);setTimeout(function(){var b=document.getElementById("dzIpStats");if(!b||b.dataset.state!=="loaded")loadIpList(true);},1800);
  }
 },true);
 setTimeout(function(){heartbeat();reportIp();reportGuest();},1500);
-setInterval(function(){heartbeat();reportIp();reportGuest();loadIpList(false);},45000);
+setInterval(function(){heartbeat();reportIp();reportGuest();},45000);/* 统计不自动刷新，点刷新才拉 */
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){lastBeat=0;heartbeat();}});
-setInterval(function(){loadIpList(false);},2000);
+/* 已去掉统计自动刷新：手动点刷新 */
 })();
 </script>
 
@@ -9065,7 +9151,7 @@ setInterval(function(){loadIpList(false);},2000);
   if(subj&&!subj.children.length)
    subj.innerHTML='<div class="subjrow"><span>各科进度</span><span class="r">开始刷题后显示</span></div>';
   ['landingApk','apkBtn'].forEach(function(id){
-   var a=$(id);if(a)a.setAttribute('download','广西单招备考-0.6.10.apk')});
+   var a=$(id);if(a)a.setAttribute('download','广西单招备考-'+(window.__dzAppVersion||'0.6.12')+'.apk')});
  }
  fix();setInterval(fix,800);
 })();
@@ -9519,15 +9605,10 @@ function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return
 function parse(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function acc(c,a){return a?Math.round(c/a*100)+"%":"–"}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function organize(){
- var card=document.querySelector("#view-stats .card");if(!card)return;
- var row=card.querySelector(".row");
- ["dzAllStats","dzDetailStats"].forEach(function(id){var el=$(id);if(el&&row&&el.nextSibling!==row)card.insertBefore(el,row);});
- var ipEl=$("dzIpStats");if(ipEl){var anchorEl=$("dzAllStats")||$("dzDetailStats")||row;if(anchorEl&&ipEl.nextSibling!==anchorEl)card.insertBefore(ipEl,anchorEl);}
- if(row&&card.lastElementChild!==row)card.appendChild(row);
-}
+function organize(){/* 统计已拆入口子页，盒子留在子页容器里，不再搬回首页 */}
 function localHtml(){return "";}
 async function isOwner(){
+ try{if(localStorage.getItem("danzhao_intentional_logout_v1"))return false;}catch(e){}
  var sess=parse("danzhao_cloud_v1")||{},u=sess.username||"";
  if(!u){try{u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||"";if(u==="__guest__")u="";}catch(e){}}
  if(!u){var a=parse("danzhao_accounts_v1")||{},us=Object.keys(a.users||{}).filter(function(n){return n!=="__guest__";});
@@ -9548,6 +9629,8 @@ async function load(force){
  try{
   var r=await cloud.sbFetch("/rest/v1/leaderboard?select=username,total,correct,day,month,updated_at&day=neq.1970-01-01&order=day.desc&limit=5000",{headers:cloud.sbHeaders(),cache:"no-store"},12000);
   if(!r.ok)throw 0;var rows=await r.json();
+  /* 同账号同日改显示名/头像会多行：按账号+日期取最大一行去重，防统计翻倍 */
+  (function(){var _by=Object.create(null),_out=[];rows.forEach(function(x){var _p=String(x.username||"").split("\u0001"),_n=_p[1]||_p[0];if(!_n||!/^\d{4}-\d{2}-\d{2}$/.test(x.day||"")){_out.push(x);return;}var _k=_n+"|"+x.day,_prev=_by[_k];if(!_prev){_by[_k]=x;_out.push(x);return;}var _a=+x.total||0,_b=+_prev.total||0;if(_a>_b||(_a===_b&&(+x.correct||0)>(+_prev.correct||0))){_out[_out.indexOf(_prev)]=x;_by[_k]=x;}});rows=_out;})();
   var today=new Date(),t=iso(today),mo=t.slice(0,7);
   var d7=new Date(today);d7.setDate(d7.getDate()-6);var k7=iso(d7);
   var d30=new Date(today);d30.setDate(d30.getDate()-29);var k30=iso(d30);
@@ -9572,7 +9655,7 @@ async function load(force){
   var cells=[[names.length,"累计用户"],[activeSince(t),"今日活跃"],[activeSince(k7),"近7天活跃"],[activeSince(k30),"近30天活跃"],[tTot,"今日答题"],[acc(tCor,tTot),"今日正确率"],[mTot,"本月答题"],[acc(mCor,mTot),"本月正确率"],[tot,"累计答题"],[cor,"累计答对"],[Math.max(0,tot-cor),"累计答错"],[acc(cor,tot),"累计正确率"],[names.length?Math.round(tot/names.length):0,"人均答题"],[dayKeys.length,"有数据天数"],[dayKeys.length?Math.round(tot/dayKeys.length):0,"平均每日答题"],[(bestDay?days[bestDay].total+"（"+bestDay.slice(5)+"）":"–"),"最高单日答题"],[lastDay||"–","最近活跃日期"],[userList[0]?(userList[0].u.label+" "+userList[0].u.total+"题"):"–","刷题最多"],[accTop?(accTop.u.label+" "+acc(accTop.u.correct,accTop.u.total)):"–","正确率最高（≥10题）"]];
   var last14=[];for(var i=13;i>=0;i--){var d=new Date(today);d.setDate(d.getDate()-i);var k=iso(d),v=days[k]||{total:0,correct:0,users:{}};last14.push('<tr><td>'+k+'</td><td>'+Object.keys(v.users).length+'</td><td>'+v.total+'</td><td>'+v.correct+'</td><td>'+acc(v.correct,v.total)+'</td></tr>');}
   var userRows=userList.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.u.label||x.name)+'</td><td>'+x.u.total+'</td><td>'+x.u.correct+'</td><td>'+acc(x.u.correct,x.u.total)+'</td><td>'+x.u.days+'</td><td>'+esc(x.u.last)+'</td></tr>'}).join("");
-  box.innerHTML='<h3>全部统计（仅你可见）</h3><p class="dz-sec-note">云端答题、活跃、日期、全部用户都在这里；下面还有访问 IP、在线、游客和用户反馈。</p><div class="grid">'
+  box.innerHTML='<h3>全部统计（仅你可见）</h3><p class="dz-sec-note">云端答题、活跃、日期、全部用户都在这里。</p><div class="grid">'
    +cells.map(function(c){return '<div class="stat"><b>'+esc(c[0])+'</b><span>'+esc(c[1])+'</span></div>'}).join("")+'</div>'
    +'<h3>最近14天</h3><div class="dz-table-wrap"><table class="dz-table"><tr><th>日期</th><th>人数</th><th>答题</th><th>答对</th><th>正确率</th></tr>'+last14.join("")+'</table></div>'
    +'<h3>全部用户（'+names.length+'人）</h3><div class="dz-table-wrap tall"><table class="dz-table"><tr><th>#</th><th>用户</th><th>答题</th><th>答对</th><th>正确率</th><th>活跃天</th><th>最近</th></tr>'+(userRows||'<tr><td colspan="7">还没有用户数据</td></tr>')+'</table></div>'
@@ -9585,9 +9668,216 @@ async function load(force){
 document.addEventListener("click",function(e){
  if(e.target.closest&&e.target.closest("#menuStats,#goStats,#statRefresh"))setTimeout(function(){load(true)},350);
 },true);
-setInterval(function(){organize();load(false)},2000);
+/* 已去掉全部统计自动刷新：进页面加载一次，之后手动点刷新 */
 })();
 </script>
 <div class="hidden"><span id="displayNameSub"></span><span id="secRowSub"></span><div id="importConfirm"><p id="importConfirmText"></p></div></div>
+
+<style id="dzStatsEntryStyle">
+#dzStatsEntries{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.dz-stat-entry{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card2,var(--chip));color:inherit;font-size:16px;cursor:pointer}
+.dz-stat-entry b{display:block;font-size:16px}
+.dz-stat-entry small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+.dz-stat-entry .chev{margin-left:auto;font-size:22px;color:var(--muted);transition:transform .2s}
+.dz-stat-fold{margin-top:10px}
+.dz-stat-fold .dz-stat-entry{width:100%;text-align:left}
+.dz-stat-fold.open .dz-stat-entry .chev{transform:rotate(90deg)}
+.dz-stat-fold-body{display:none;padding:4px 2px 8px}
+.dz-stat-fold.open .dz-stat-fold-body{display:block}
+.dz-stat-fold-body #dzAllStats,.dz-stat-fold-body #dzDetailStats,.dz-stat-fold-body #dzIpStats{margin-top:8px;padding-top:0;border-top:0}
+#dzStatsSub{margin-top:6px}
+#dzStatsSubHead{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+#dzStatsSubHead .btn{flex:0 0 auto!important;width:auto!important;min-width:92px;padding:12px 18px;white-space:nowrap}
+#dzStatsSubHead h3{margin:0;font-size:18px;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;word-break:keep-all}
+#dzStatsSub #dzAllStats,#dzStatsSub #dzDetailStats,#dzStatsSub #dzIpStats{margin-top:8px;padding-top:0;border-top:0}
+</style>
+<script>
+/* dzStatsEntryFoldV2 统计：点入口进子页，子页内分块折叠 */
+(function(){
+ var SECTIONS=[
+  {id:"dzAllStats",title:"全部统计",desc:"累计用户、活跃、答题、最近14天、全部用户"},
+  {id:"dzDetailStats",title:"详细统计",desc:"今日/本月/累计答题、最近7天、刷题最多用户"},
+  {id:"dzIpStats",title:"登录用户与游客",desc:"在线、IP、地区、设备、运营商、游客访问"}
+ ];
+ var opened={},current=null,savedY=0,foldifying=false;
+ function $(id){return document.getElementById(id)}
+ function foldify(box,title){
+  if(!box||foldifying)return;
+  if(box.querySelector(":scope > .dz-stat-fold"))return;
+  var nodes=Array.prototype.slice.call(box.childNodes);
+  if(!nodes.length)return;
+  // 没有标题的加载提示不折叠
+  if(!box.querySelector("h3"))return;
+  foldifying=true;
+  var groups=[],cur=null;
+  nodes.forEach(function(n){
+   if(n.nodeType===1&&n.tagName==="H3"){cur={title:n.textContent, nodes:[]};groups.push(cur);}
+   else{if(!cur){cur={title:title,nodes:[]};groups.push(cur);}cur.nodes.push(n);}
+  });
+  box.innerHTML="";
+  groups.forEach(function(g,i){
+   var fold=document.createElement("div");fold.className="dz-stat-fold"+(i===0?" open":"");
+   var btn=document.createElement("button");btn.type="button";btn.className="dz-stat-entry";
+   btn.setAttribute("aria-expanded",i===0?"true":"false");
+   btn.innerHTML="<span><b></b></span><span class=\"chev\">›</span>";
+   btn.querySelector("b").textContent=g.title;
+   var body=document.createElement("div");body.className="dz-stat-fold-body";
+   g.nodes.forEach(function(n){body.appendChild(n);});
+   btn.addEventListener("click",function(){
+    var open=!fold.classList.contains("open");
+    fold.classList.toggle("open",open);btn.setAttribute("aria-expanded",open?"true":"false");
+   });
+   fold.appendChild(btn);fold.appendChild(body);box.appendChild(fold);
+  });
+  foldifying=false;
+ }
+ function ensure(){
+  var card=document.querySelector("#view-stats .card");if(!card)return null;
+  var wrap=$("dzStatsEntries");
+  if(!wrap){
+   wrap=document.createElement("div");wrap.id="dzStatsEntries";
+   wrap.innerHTML=SECTIONS.map(function(x){
+    return '<button type="button" class="dz-stat-entry" data-dz-stat="'+x.id+'"><span><b>'+x.title+'</b><small>'+x.desc+'</small></span><span class="chev">›</span></button>';
+   }).join("");
+   var row=card.querySelector(".row");
+   if(row)card.insertBefore(wrap,row);else card.appendChild(wrap);
+   wrap.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-dz-stat]");if(!b)return;
+    openSection(b.getAttribute("data-dz-stat"));
+   });
+  }
+  var sub=$("dzStatsSub");
+  if(!sub){
+   sub=document.createElement("div");sub.id="dzStatsSub";sub.className="hidden";
+   sub.innerHTML='<div id="dzStatsSubHead"><button type="button" class="btn ghost" id="dzStatsSubBack">‹ 返回</button><h3 id="dzStatsSubTitle"></h3><button type="button" class="btn primary" id="dzStatsSubRefresh">刷新</button></div><div id="dzStatsSubBody"></div>';
+   card.appendChild(sub);
+   $("dzStatsSubBack").addEventListener("click",closeSection);
+   $("dzStatsSubRefresh").addEventListener("click",function(){var r=$("statRefresh");if(r)r.click();});
+  }
+  var body=$("dzStatsSubBody");
+  SECTIONS.forEach(function(x){
+   var box=$(x.id);
+   if(!box){box=document.createElement("div");box.id=x.id;box.innerHTML='<p class="muted">正在加载…</p>';}
+   if(box.parentNode!==body)body.appendChild(box);
+   box.style.display=(current===x.id)?"":"none";
+   if(!box.__dzFoldObs){
+    box.__dzFoldObs=new MutationObserver(function(){foldify(box,x.title);});
+    box.__dzFoldObs.observe(box,{childList:true});
+   }
+   foldify(box,x.title);
+  });
+  return card;
+ }
+ function openSection(id){
+  var card=ensure();if(!card)return;
+  savedY=window.scrollY||0;current=id;
+  var sec=SECTIONS.filter(function(x){return x.id===id})[0];
+  $("dzStatsSubTitle").textContent=sec?sec.title:"";
+  Array.prototype.forEach.call(card.children,function(ch){
+   if(ch.id!=="dzStatsSub")ch.style.display="none";
+  });
+  var sub=$("dzStatsSub");sub.classList.remove("hidden");sub.style.display="";
+  ensure();window.scrollTo(0,0);
+  if(!opened[id]){opened[id]=1;var r=$("statRefresh");if(r)setTimeout(function(){r.click();},60);}
+ }
+ function closeSection(){
+  var card=document.querySelector("#view-stats .card");if(!card)return;
+  current=null;
+  Array.prototype.forEach.call(card.children,function(ch){ch.style.display="";});
+  var sub=$("dzStatsSub");if(sub){sub.classList.add("hidden");sub.style.display="none";}
+  ensure();
+  [0,60,180].forEach(function(d){setTimeout(function(){window.scrollTo(0,savedY);},d);});
+ }
+ document.addEventListener("click",function(e){
+  if(current&&e.target.closest&&e.target.closest("#statBack")){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeSection();
+  }
+ },true);
+ window.__dzHandleBack=function(){
+  var view=$("view-stats");
+  if(view&&!view.classList.contains("hidden")){
+   if(current){closeSection();return true;}
+   var b=$("statBack");if(b){b.click();return true;}
+  }
+  return false;
+ };
+ ensure();setInterval(ensure,2000);
+})();
+</script>
+
+<script id="dzScrollKeepV1">
+(function(){
+var pos={},cur=null,restoring=false,cancel=false;
+var SUBS=["quizSetup","quizDone","compDone","examSetup","examResult","dDone","planResult"];
+function key(){
+ var sec=null,ss=document.querySelectorAll("section[id^='view-']");
+ for(var i=0;i<ss.length;i++){if(!ss[i].classList.contains("hidden")&&ss[i].offsetParent!==null){sec=ss[i].id;break;}}
+ if(!sec)return null;
+ var sub="";
+ for(var j=0;j<SUBS.length;j++){var e=document.getElementById(SUBS[j]);if(e&&!e.classList.contains("hidden")&&e.offsetParent!==null){sub=SUBS[j];break;}}
+ var st=document.getElementById("dzStatsSub");
+ if(sec==="view-stats"&&st&&!st.classList.contains("hidden")&&st.style.display!=="none"){
+   var t=document.getElementById("dzStatsSubTitle");sub="stats:"+(t?t.textContent:"sub");
+ }
+ return sec+"/"+sub;
+}
+cur=key();
+window.addEventListener("scroll",function(){
+ if(restoring||!cur)return;
+ pos[cur]=window.scrollY||document.documentElement.scrollTop||0;
+},{passive:true});
+["touchmove","wheel"].forEach(function(ev){window.addEventListener(ev,function(){cancel=true;},{passive:true});});
+function restore(k){
+ var y=pos[k]||0;cancel=false;
+ [0,60,180,400].forEach(function(d){
+  setTimeout(function(){
+   if(cancel||key()!==k)return;
+   restoring=true;window.scrollTo(0,y);
+   setTimeout(function(){restoring=false;pos[k]=window.scrollY||0;},30);
+  },d);
+ });
+}
+var mo=new MutationObserver(function(){
+ var k=key();
+ if(k&&cur&&k!==cur){cur=k;restore(k);}
+ else if(k&&!cur){cur=k;}
+});
+mo.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","style"]});
+})();
+</script>
+<script id="dzTodayBackV1">
+(function(){
+if(window.__dzTodayBackInstalled)return;window.__dzTodayBackInstalled=true;
+if(typeof window.__dzReturnToToday==="undefined")window.__dzReturnToToday=false;
+if(!window.__dzIgnoreTabUntil)window.__dzIgnoreTabUntil=0;
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest("#todayTaskCard .task-go,#goTodayQuiz,#goExam")){
+   window.__dzReturnToToday=true;window.__dzIgnoreTabUntil=Date.now()+1000;return;
+ }
+ var tab=t.closest("#tabbar button[data-view]");
+ if(tab&&Date.now()>window.__dzIgnoreTabUntil)window.__dzReturnToToday=false;
+},true);
+function shown(e){if(!e||e.classList.contains("hidden"))return false;var s=getComputedStyle(e);return s.display!=="none"&&s.visibility!=="hidden";}
+function current(){var secs=document.querySelectorAll("section[id^='view-']");for(var i=0;i<secs.length;i++){if(shown(secs[i]))return secs[i].id.slice(5);}return "";}
+function wrap(){
+ var prev=window.__dzHandleBack;
+ if(prev&&prev.__dzTodayWrap)return;
+ var fn=function(){
+  var v=current();
+  var play=["dailyPlay","quizPlay","examPlay","compPlay"].some(function(id){return shown(document.getElementById(id));});
+  var modal=document.querySelector(".modal:not(.hidden)");
+  if(window.__dzReturnToToday&&!play&&!modal&&["quiz","exam","wrong","my"].indexOf(v)>=0){
+   window.__dzReturnToToday=false;
+   var tb=document.querySelector('#tabbar button[data-view="today"]');
+   if(tb){window.__dzIgnoreTabUntil=Date.now()+1000;tb.click();return true;}
+  }
+  return prev?prev():false;
+ };
+ fn.__dzTodayWrap=true;window.__dzHandleBack=fn;
+}
+wrap();setInterval(wrap,500);
+})();
+</script>
 </body>
 </html>
