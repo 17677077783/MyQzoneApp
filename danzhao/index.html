@@ -10900,7 +10900,13 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <style id="dz-guest-bar-style">
-#dzGuestBar{position:sticky;top:8px;z-index:60;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ff9500,#ff3b30);color:#fff;box-shadow:0 8px 24px rgba(255,59,48,.35);border:2px solid rgba(255,255,255,.65)}
+#dzGuestBar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(732px,calc(100% - 28px));z-index:60;display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ff9500,#ff3b30);color:#fff;box-shadow:0 8px 24px rgba(255,59,48,.35);border:2px solid rgba(255,255,255,.65);box-sizing:border-box}
+body.dz-guest-on .wrap{padding-top:calc(104px + env(safe-area-inset-top,0px))!important}
+body.dz-guest-on .examhead{top:calc(104px + env(safe-area-inset-top,0px))}
+body.dz-guest-on.dz-timer-on #taskTimer{top:calc(104px + env(safe-area-inset-top,0px))}
+body.dz-guest-on.dz-timer-on .wrap{padding-top:calc(208px + env(safe-area-inset-top,0px))!important}
+body.dz-guest-on.dz-timer-on .examhead{top:calc(208px + env(safe-area-inset-top,0px))}
+@media(min-width:700px){#dzGuestBar{width:min(872px,calc(100% - 48px))}}
 #dzGuestBar.hidden{display:none!important}
 #dzGuestBar .dzgb-icon{font-size:24px;line-height:1;flex:none}
 #dzGuestBar .dzgb-text{flex:1;min-width:0;font-size:15px;font-weight:800;line-height:1.45}
@@ -10937,7 +10943,9 @@ document.addEventListener("click",function(e){
      });
    }
    var land=$('landing');var onLanding=land&&!land.classList.contains('hidden')&&getComputedStyle(land).display!=='none';
-   bar.classList.toggle('hidden',onLanding||!isGuest());
+   var show=!onLanding&&isGuest();
+   bar.classList.toggle('hidden',!show);
+   document.body.classList.toggle('dz-guest-on',show);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
  setInterval(ensure,700);
