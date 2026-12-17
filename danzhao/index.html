@@ -3582,7 +3582,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
     </div>
   </div>
 
-  <div class="card quickcard"><button type="button" class="quick" id="todayRefreshBank"><span class="qic" style="background:var(--chip);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></span><span class="qtx"><b>刷新题库</b></span><span class="chev">›</span></button></div>
+  <div class="card quickcard"><button type="button" class="quick" id="todayRefreshBank"><span class="qic" style="background:var(--chip);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></span><span class="qtx"><b>同步云端题库</b></span><span class="chev">›</span></button></div>
 
   <div class="card" id="customPlanCard">
     <div id="customPlanBody"></div>
@@ -3721,7 +3721,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
       <p class="muted">每天76道，满分300分，交卷后看解析。</p>
       <div id="dailyList"><div class="empty">正在联网拉取每日试卷…</div></div>
       <p class="note" id="dailyNote"></p>
-      <div class="row"><button class="btn ghost" id="dailyRefresh">刷新题库</button></div>
+      <div class="row"><button class="btn ghost" id="dailyRefresh">同步云端题库</button></div>
     </div>
 
     <div class="card menucard" id="paperRecordsEntryCard">
@@ -3883,7 +3883,6 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
     </div>
     <div id="avatarEditor" class="subeditor hidden">
       <p class="subeditor-title">换头像</p>
-      <div class="avatarpick" id="myAvatarPick" role="group" aria-label="选择默认头像"></div>
       <div class="row">
         <button class="btn ghost" id="avatarUploadBtn" type="button">上传图片</button>
       </div>
@@ -3966,7 +3965,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
       <span class="qtx"><b>云端同步与更新</b></span><span class="chev">›</span></button>
       <div id="cloudEditor" class="hidden">
     <p class="muted hidden" id="syncStatus"></p><div class="row settingbtns">
-      <button class="btn ghost" id="refreshBankBtn">刷新题库</button>
+      <button class="btn ghost" id="refreshBankBtn">同步云端题库</button>
       <button class="btn ghost" id="checkUpdateBtn">检查更新</button>
     </div>
     <div id="triServerBox" style="margin-top:10px">
@@ -5018,7 +5017,8 @@ function setSignatureLocal(account,signature,ts){
   }
   return signature;
 }
-/* 默认头像：6 款渐变 + 白色小图；""=用户名首字；"img:..."=上传图片 */
+/* 默认头像：未上传/未选预设时显示用户提供的默认图（160px JPEG 内嵌）；"preset:..."=预设；"img:..."=上传图片 */
+var DZ_DEFAULT_AVATAR="data:image/jpeg;base64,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";
 var AVATAR_PRESETS=[
   {id:"leaf",label:"青叶",bg:"linear-gradient(140deg,#38bdf8,#1d4ed8)",svg:'<path d="M5 19C5 11 10 5.5 19 5c.5 9-5 14-13 14z"/><path d="M5 19c3-6 7-9.5 11-11.5"/>'},
   {id:"book",label:"书本",bg:"linear-gradient(140deg,#4d94ff,#1d4ed8)",svg:'<path d="M12 6c-1.6-1.5-3.8-2.2-7-2.2v14.4c3.2 0 5.4.7 7 2.2 1.6-1.5 3.8-2.2 7-2.2V3.8c-3.2 0-5.4.7-7 2.2z"/><path d="M12 6v14.4"/>'},
@@ -5041,11 +5041,13 @@ function avatarInnerHTML(avatar,display){
   }
   var pr=presetOf(avatar);
   if(pr)return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+pr.svg+'</svg>';
-  return esc(String(display||"我").slice(0,1)||"我");
+  return '<img src="'+DZ_DEFAULT_AVATAR+'" alt="">';
 }
 function avatarStyle(avatar){
   var pr=presetOf(avatar);
-  return pr?("background:"+pr.bg+";"):"";
+  if(pr)return "background:"+pr.bg+";";
+  if(avatar&&avatar.indexOf("img:")===0)return "";
+  return "background:#bdbdbd;";
 }
 function rankAvatarHTML(row){
   var av=row.avatar||"";
@@ -5554,7 +5556,7 @@ function showPaperRecord(key,attemptIdx,onlyWrong,jumpIdx){
     html+='</div></div>';
   }
   if(!questions.length&&!openIds.length){
-    html+='<div class="empty">这套卷子的题目已经不在本机了，联网点「刷新题库」后可能恢复。</div>';
+    html+='<div class="empty">这套卷子的题目已经不在本机了，联网点「同步云端题库」后可能恢复。</div>';
   }
   questions.forEach(function(q,i){
     var chosen=at&&at.answers?at.answers[i]:null;
@@ -5800,10 +5802,107 @@ function mergeBank(list){
     updateBankInfo();
     if(bridge.current())bridge.refresh();
   }
-  return{added:fresh.length,total:Q.length};
+  return{added:fresh.length,removed:0,total:Q.length};
+}
+/* 本地旧题清理（0.6.19）：云端题库为权威。同步云端题库后本地只保留
+   内嵌有效题 + 云端 bank，旧版本地多合并的题（如4476道）全部删掉，总数回到3500。
+   顺序固定为内嵌在前、云端在后，各设备一致，答题记录按题干迁移到新下标。 */
+var DZ_EMBEDDED_QS=null;
+function dzCaptureEmbedded(){
+  if(DZ_EMBEDDED_QS||!bridge||!bridge.bank)return;
+  dzPruneOffTopic();
+  DZ_EMBEDDED_QS=bridge.bank().slice();
+}
+function dzAuthoritativeBank(list){
+  var seen=Object.create(null),out=[],cloud=[];
+  (DZ_EMBEDDED_QS||[]).forEach(function(q){
+    var k=stemKey(q);if(seen[k])return;seen[k]=true;out.push(q);
+  });
+  (Array.isArray(list)?list:[]).forEach(function(rawQ){
+    var q=dzCleanQ(rawQ);
+    if(!q||!dzClassifiedQ(q))return;
+    var k=stemKey(q);if(seen[k])return;seen[k]=true;out.push(q);cloud.push(q);
+  });
+  return{all:out,cloud:cloud};
+}
+function dzRemapStats(oldQ,newQ){
+  try{
+    var newIdx=Object.create(null);
+    newQ.forEach(function(q,i){newIdx[stemKey(q)]=i;});
+    var datas=[],seenObj=[];
+    function collect(d){
+      if(!d||typeof d!=="object"||!d.stats||typeof d.stats!=="object")return;
+      if(seenObj.indexOf(d.stats)!==-1)return;seenObj.push(d.stats);datas.push(d);
+    }
+    if(bridge&&bridge.accounts){
+      var acc=bridge.accounts(),users=(acc&&acc.users)||{};
+      Object.keys(users).forEach(function(u){collect(users[u]&&users[u].data);});
+    }
+    if(bridge&&bridge.data)collect(bridge.data());
+    if(bridge&&bridge.legacy)collect(bridge.legacy());
+    datas.forEach(function(d){
+      var next={};
+      Object.keys(d.stats).forEach(function(k){
+        var m=/^(it|tech|music|art|labour)_(\d+)$/.exec(k),r=d.stats[k]||{};
+        if(!m){next[k]=r;return;}
+        var oq=oldQ[Number(m[2])];
+        if(!oq||oq[0]!==m[1])return;
+        var ni=newIdx[stemKey(oq)];
+        if(ni==null)return;
+        var nk=newQ[ni][0]+"_"+ni,cur=next[nk];
+        if(!cur){next[nk]={seen:r.seen||0,right:r.right||0,wrong:r.wrong||0,streak:r.streak||0,inWrong:!!r.inWrong};return;}
+        var pick=(r.seen||0)>=cur.seen?r:cur;
+        next[nk]={seen:Math.max(cur.seen,r.seen||0),right:Math.max(cur.right,r.right||0),
+          wrong:Math.max(cur.wrong,r.wrong||0),streak:pick.streak||0,
+          inWrong:(r.seen||0)>cur.seen?!!r.inWrong:(cur.seen>(r.seen||0)?!!cur.inWrong:!!(cur.inWrong||r.inWrong))};
+      });
+      d.stats=next;
+    });
+    if(datas.length&&bridge&&bridge.saveAccounts)bridge.saveAccounts();
+  }catch(e){}
+}
+function previewBankSync(list){
+  if(!bridge||!bridge.bank||!Array.isArray(list))return{added:0,removed:0,total:bankTotal()};
+  if(!DZ_EMBEDDED_QS)return{added:previewBankAdded(list),removed:0,total:bankTotal()+previewBankAdded(list)};
+  var auth=dzAuthoritativeBank(list),oldQ=bridge.bank();
+  var oldSeen=Object.create(null),authSeen=Object.create(null),added=0,retained=0;
+  oldQ.forEach(function(q){oldSeen[stemKey(q)]=true;});
+  auth.all.forEach(function(q){authSeen[stemKey(q)]=true;if(!oldSeen[stemKey(q)])added++;});
+  var counted=Object.create(null);
+  oldQ.forEach(function(q){var k=stemKey(q);if(authSeen[k]&&!counted[k]){counted[k]=true;retained++;}});
+  return{added:added,removed:oldQ.length-retained,total:auth.all.length};
+}
+function syncBank(list){
+  if(!bridge||!bridge.bank||!Array.isArray(list))return{added:0,removed:0,total:bankTotal()};
+  if(!DZ_EMBEDDED_QS)return mergeBank(list);
+  var Q=bridge.bank(),oldQ=Q.slice();
+  var oldByKey=Object.create(null);
+  oldQ.forEach(function(q){var k=stemKey(q);if(!oldByKey[k])oldByKey[k]=q;});
+  var auth=dzAuthoritativeBank(list);
+  var added=0,newQ=auth.all.map(function(q){
+    var old=oldByKey[stemKey(q)];
+    if(old)return old;
+    added++;
+    if(typeof window!=="undefined"&&window.__dzShuffleQ)try{window.__dzShuffleQ(q);}catch(e){}
+    return q;
+  });
+  var authSeen=Object.create(null),counted=Object.create(null),retained=0;
+  auth.all.forEach(function(q){authSeen[stemKey(q)]=true;});
+  oldQ.forEach(function(q){var k=stemKey(q);if(authSeen[k]&&!counted[k]){counted[k]=true;retained++;}});
+  var removed=oldQ.length-retained;
+  if(added||removed||newQ.length!==oldQ.length){
+    dzRemapStats(oldQ,newQ);
+    Q.splice.apply(Q,[0,Q.length].concat(newQ));
+  }
+  /* 本地缓存只存云端 bank（用已打乱的现有对象），重启后内嵌+缓存正好3500 */
+  var cloudStored=auth.cloud.map(function(q){return oldByKey[stemKey(q)]||q;});
+  save(BANK_EXTRA_KEY,cloudStored);
+  updateBankInfo();
+  if((added||removed)&&bridge.current())bridge.refresh();
+  return{added:added,removed:removed,total:Q.length};
 }
 var DZ_OFFTOPIC=["自己设计的杯子外观想防止别人仿冒，应申请（　）", "以四分音符为一拍，附点二分音符的时值是（　）", "有人中暑晕倒，应首先（　）", "骑电动自行车上路，正确的是（　）", "陌生人网上要你的身份证照片和验证码，应该（　）", "买到过期食品，维权途径不包括（　）", "【判断】短信验证码可以告诉自称客服的陌生人。", "商标的作用是（　）", "使用他人专利技术应（　）", "拍号 3/8 表示（　）", "拍号 2/2 表示（　）", "拍号 4/2 表示（　）", "拍号 9/8 表示（　）", "3/8 拍音乐的强弱规律是（　）", "以四分音符为一拍，附点四分音符的时值是（　）", "以四分音符为一拍，附点八分音符的时值是（　）", "以四分音符为一拍，三十二分音符的时值是（　）", "以四分音符为一拍，附点全音符的时值是（　）", "一个八度之内包含的半音个数是（　）", "音符上方的小圆点 • 表示（　）", "音符上方的弧线（连音线）表示（　）", "记号 𝄐（延长记号）表示（　）", "反复记号的作用是（　）", "重音记号 ＞ 写在音符上方（小）表示（　）", "布达拉宫位于（　）", "平均数容易受（　）影响", "中位数指的是（　）", "众数指的是（　）", "急救电话是（　）", "交通事故报警电话是（　）", "消费者投诉电话是（　）", "发现有人落水，正确做法是（　）", "地震发生时在室内，应该（　）", "雷雨天在户外，应该（　）", "烫伤后第一步应该（　）", "流鼻血时正确做法是（　）", "扭伤后应该（　）", "中暑的早期症状不包括（　）", "预防近视的做法是（　）", "每天睡眠时间中学生应保证约（　）", "均衡饮食指的是（　）", "运动前热身的作用是（　）", "传染病预防的基本措施是（　）", "过马路时应该（　）", "乘坐汽车时应该（　）", "网购时保护个人信息的做法是（　）", "遇到校园欺凌，应该（　）", "心理压力大时，健康的做法是（　）", "塑料污染的危害是（　）", "植树造林的作用不包括（　）", "雾霾天出门应该（　）", "网络谣言的特点是（　）", "在网上发布他人隐私照片是（　）", "下载盗版软件的危害是（　）", "网络购物收到假货，应该（　）", "七天无理由退货适用于（　）", "发票的作用是（　）", "未成年人上网应该（　）", "游戏充值前应该（　）", "遇到网络诈骗，应该（　）", "陌生人发来中奖链接，正确做法是（　）", "知识产权包括（　）", "抄袭他人作文发表是（　）", "消费者享有的权利不包括（　）", "商家虚假宣传侵犯了消费者的（　）", "使用公共WiFi时，不应该（　）", "设置账号密码时应该（　）", "手机丢失后第一步应该（　）", "【判断】外观设计专利保护产品的形状图案。", "【判断】附点二分音符的时值是3拍（四分音符为一拍）。", "【判断】陌生链接不要随便点。", "【判断】熬夜学习效率更高。", "【判断】买到假货只能自认倒霉。"];function dzPruneOffTopic(){try{if(!bridge||!bridge.bank)return;var Q=bridge.bank(),set={};DZ_OFFTOPIC.forEach(function(s){set[s]=1;});for(var i=Q.length-1;i>=0;i--){if(set[Q[i][2]])Q.splice(i,1);}}catch(e){}}
-function loadExtraBank(){dzPruneOffTopic();
+function loadExtraBank(){dzCaptureEmbedded();
   var extra=load(BANK_EXTRA_KEY,[]);
   if(Array.isArray(extra)&&extra.length){
     var kept=extra.map(dzCleanQ).filter(function(q){return q&&dzClassifiedQ(q);});
@@ -5827,7 +5926,7 @@ function previewBankAdded(list){
 }
 function fetchPapers(manual){
   if(papersFetching)return papersFetching;
-  if(manual)$("dailyNote").textContent="正在刷新题库，联网拉取最新试卷…";
+  if(manual)$("dailyNote").textContent="正在同步云端题库，联网拉取最新试卷…";
   var p=new Promise(function(resolve,reject){
       var settled=0,best=null,done=false,grace=null;
       function finish(){
@@ -5850,29 +5949,31 @@ function fetchPapers(manual){
     })
     .then(function(data){
       var cleaned=cleanPapers(data);
-      var freshCount=previewBankAdded(cleaned?cleaned.bank:[]);
+      var syncPrev=previewBankSync(cleaned?cleaned.bank:[]);
+      var freshCount=syncPrev.added;
       var dismissed=load(BANK_DISMISS_KEY,null);
-      var askNew=!manual&&freshCount>0&&window.dzConfirm&&!(dismissed&&dismissed.date===dayStr()&&dismissed.version===(cleaned?cleaned.version:0));
-      var proceed=askNew?window.dzConfirm("发现 "+freshCount+" 道新题，更新后题库共 "+(bankTotal()+freshCount)+" 道。",{title:"有新题",confirmText:"立即更新",cancelText:"稍后"}):Promise.resolve(true);
+      var askNew=!manual&&(freshCount>0||syncPrev.removed>0)&&window.dzConfirm&&!(dismissed&&dismissed.date===dayStr()&&dismissed.version===(cleaned?cleaned.version:0));
+      var askText=(freshCount>0?"发现 "+freshCount+" 道新题":"题库已整理")+(syncPrev.removed>0?"，清理 "+syncPrev.removed+" 道本地旧题":"")+"，同步后本机题库与云端一致，共 "+syncPrev.total+" 道。";
+      var proceed=askNew?window.dzConfirm(askText,{title:freshCount>0?"云端有新题":"同步云端题库",confirmText:"立即同步",cancelText:"稍后"}):Promise.resolve(true);
       return proceed.then(function(ok){
       if(askNew&&!ok)save(BANK_DISMISS_KEY,{date:dayStr(),version:cleaned?cleaned.version:0});
-      var bankInfo2=ok?mergeBank(cleaned?cleaned.bank:[]):{added:0,total:bankTotal()};
+      var bankInfo2=ok?syncBank(cleaned?cleaned.bank:[]):{added:0,removed:0,total:bankTotal()};
       if(cleaned){papersData={version:cleaned.version,papers:cleaned.papers};save(PAPER_KEY,papersData);}
       var n=cleaned?cleaned.papers.length:0;
       var latest=n?cleaned.papers[0].date:"";
-      renderPapers(bankInfo2.added?("已是最新题库：题库共"+bankInfo2.total+"道（新增"+bankInfo2.added+"道）"):("暂无新题：题库共"+bankInfo2.total+"道")
+      renderPapers((bankInfo2.added||bankInfo2.removed)?("已同步云端题库：题库共"+bankInfo2.total+"道（新增"+bankInfo2.added+"道"+(bankInfo2.removed?"，清理旧题"+bankInfo2.removed+"道":"")+"）"):("本机已与云端一致：题库共"+bankInfo2.total+"道")
         +(n?"，共 "+n+" 套每日试卷"+(latest?"，最新日期 "+latest:""):"，暂时还没有每日试卷")
         +"。拉到的题和试卷存在本机，没网也能做。");
-      if(manual)toast(bankInfo2.added?("已更新：题库共"+bankInfo2.total+"道（新增"+bankInfo2.added+"道）"
-        +(n?"，共"+n+"套每日试卷"+(latest?"，最新日期"+latest:""):"")):"暂无新题");
+      if(manual)toast((bankInfo2.added||bankInfo2.removed)?("已同步云端：题库共"+bankInfo2.total+"道（新增"+bankInfo2.added+"道"+(bankInfo2.removed?"，清理旧题"+bankInfo2.removed+"道":"")+"）"
+        +(n?"，共"+n+"套每日试卷"+(latest?"，最新日期"+latest:""):"")):"本机已与云端一致");
       return cleaned;
       });
     })
     .catch(function(){
       renderPapers(papersData&&papersData.papers.length
         ?"联网拉取失败（可能没网），先显示上次拉到的试卷，照样能做。"
-        :"联网拉取失败（可能没网或网络慢），暂时没有每日试卷；整卷模拟和刷题不受影响，联网后点「刷新题库」。");
-      if(manual)toast("刷新题库失败，请检查网络后重试");
+        :"联网拉取失败（可能没网或网络慢），暂时没有每日试卷；整卷模拟和刷题不受影响，联网后点「同步云端题库」。");
+      if(manual)toast("同步云端题库失败，请检查网络后重试");
       return null;
     });
   papersFetching=p;
@@ -6065,8 +6166,8 @@ if($("dSubmit"))$("dSubmit").addEventListener("click",askSubmitPaper);
 if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
-/* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.18";window.__dzAppVersion=APP_VERSION;
+/* ---------- 云端账号同步 / 同步云端题库 / 软件更新（0.5.1） ---------- */
+var APP_VERSION="0.6.19";window.__dzAppVersion=APP_VERSION;
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
@@ -7739,10 +7840,6 @@ function refreshAuthUI(){
     /* 正在编辑用户名时不回写输入框，同步回拉也不会把界面弄跳 */
     var editing=editor&&!editor.classList.contains("hidden");
     if(input&&!editing&&document.activeElement!==input&&input.value!==display)input.value=display;
-    if(refreshAuthUI._avatar!==avatar){
-      refreshAuthUI._avatar=avatar;
-      markAvatarPick($("myAvatarPick"),avatar);
-    }
   }
 }
 /* 头像选择器（注册 + 我的页共用） */
@@ -7773,7 +7870,6 @@ window.__dzRegAvatar="";
 buildAvatarPick($("authAvatarPick"),"",function(v){
   window.__dzRegAvatar=v;markAvatarPick($("authAvatarPick"),v);
 });
-buildAvatarPick($("myAvatarPick"),"",function(v){applyAvatarChange(v);});
 function afterProfileChange(account,msg){
   refreshAuthUI();
   rankCache={};avatarRowsCache=null;
@@ -9740,7 +9836,7 @@ gate();setInterval(gate,2000);
 })();
 </script>
 <script>
-(function(){var b=document.getElementById("todayRefreshBank");if(!b)return;b.addEventListener("click",function(){b.disabled=true;var _tx=b.querySelector(".qtx b");if(_tx)_tx.textContent="正在刷新题库…";var t=document.getElementById("refreshBankBtn")||document.getElementById("dailyRefresh");if(t)t.click();setTimeout(function(){b.disabled=false;if(_tx)_tx.textContent="刷新题库";},4000);});})();
+(function(){var b=document.getElementById("todayRefreshBank");if(!b)return;b.addEventListener("click",function(){b.disabled=true;var _tx=b.querySelector(".qtx b");if(_tx)_tx.textContent="正在同步云端题库…";var t=document.getElementById("refreshBankBtn")||document.getElementById("dailyRefresh");if(t)t.click();setTimeout(function(){b.disabled=false;if(_tx)_tx.textContent="同步云端题库";},4000);});})();
 </script>
 
 
@@ -10474,7 +10570,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
  function paintAvatar(display,avatar){
    var el=$('myAvatar');if(!el)return;
    var key=avatar+'|'+display;
-   if(el.getAttribute('data-dz-auth')===key)return;
+   if(el.getAttribute('data-dz-auth')===key){
+     var isPreset=avatar&&avatar.indexOf('preset:')===0&&PRESET_BG[avatar.slice(7)];
+     if(isPreset?!el.querySelector('img'):!!el.querySelector('img'))return;
+   }
    el.setAttribute('data-dz-auth',key);
    if(avatar&&avatar.indexOf('img:')===0){
      var src=avatar.slice(4);
@@ -10484,8 +10583,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
    }
    if(avatar&&avatar.indexOf('preset:')===0&&PRESET_BG[avatar.slice(7)]){
      el.style.cssText='background:'+PRESET_BG[avatar.slice(7)]+';color:#fff';
-   }else el.style.cssText='';
-   el.textContent=String(display||'我').slice(0,1)||'我';
+     el.textContent=String(display||'我').slice(0,1)||'我';return;
+   }
+   el.style.cssText='background:#bdbdbd';
+   el.innerHTML='<img src="'+((typeof DZ_DEFAULT_AVATAR!=="undefined")?DZ_DEFAULT_AVATAR:'')+'" alt="">';
  }
  function currentView(){
    var secs=document.querySelectorAll('section[id^="view-"]');
@@ -11645,5 +11746,14 @@ th{font-size:12px!important}
 .stat{min-width:0!important}
 .grid>*{min-width:0!important}
 @media(max-width:400px){.btn{font-size:14px!important;padding-left:10px!important;padding-right:10px!important}.chip{font-size:13px!important;padding-left:6px!important;padding-right:6px!important}#typeChips .chip,#modeChips .chip,#numChips .chip,#limitChips .chip,#rankPeriod .chip,#rankSort .chip,#reviewChips .chip{font-size:12px!important}.qmeta,.rmeta,.dzch-stat{font-size:12px!important}}
+</style>
+<style id="dzRankWrapFix">/*排行榜完整显示:签名与答对/正确率换行,不省略*/
+#rankList .rankrow{grid-template-columns:26px 36px minmax(0,1fr) 92px!important;align-items:start!important;gap:8px!important}
+#rankList .rankno{padding-top:4px!important}
+#rankList .rankname{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word!important;overflow-wrap:anywhere!important;min-width:0!important}
+#rankList .rankname .ranksig{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word!important;overflow-wrap:anywhere!important;line-height:1.45!important}
+#rankList .ranknums{width:92px!important;max-width:92px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#rankList .ranknums small{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word!important;overflow-wrap:anywhere!important;line-height:1.45!important}
+@media(max-width:400px){#rankList .rankrow{grid-template-columns:24px 34px minmax(0,1fr) 86px!important;gap:7px!important}#rankList .ranknums{width:86px!important;max-width:86px!important}}
 </style>
 </html>

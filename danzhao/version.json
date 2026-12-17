@@ -1,14 +1,14 @@
 {
-  "version": "0.6.18",
-  "versionCode": 38,
+  "version": "0.6.19",
+  "versionCode": 39,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk",
-    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk",
-    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk",
+    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk",
+    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk"
   ],
-  "notes": "首页放中间、章节练习、答案解析可收起、说明简化、字号统一、排版紧凑、返回逐级、弹窗换新",
-  "sha256": "323ccb81f9e0884c2cedb42cbb3772a4ccf3ef70066d8e1ad23f63c31f06c4b6",
-  "size": 463812
+  "notes": "题库扩到3500道，按大纲删偏题补大题判断；新增大画布、新题弹窗；每日一套试卷；主页美化；同步云端题库自动清理旧题保持与云端同步；排行榜完整显示；默认头像更换。",
+  "sha256": "e18188af44e847723c3ca644cb5b190380e7634ca0d89c46a77392711361b7c9",
+  "size": 472004
 }
