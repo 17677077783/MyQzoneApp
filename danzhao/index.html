@@ -440,6 +440,13 @@ input,select,textarea{outline:none}
 .dz-sketch{width:100%;height:auto;display:block;margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
 .dz-sketch-row{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .dz-sketch-row.note{margin:0}
+/* 草图大画布：全屏画图，撤销/重做/清除，保存返回 */
+.dz-bigcanvas{position:fixed;inset:0;z-index:90;background:var(--bg,#f4f6f8);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.dz-bigcanvas-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dz-bigcanvas-bar .t{font-size:16px;font-weight:700;margin-right:auto}
+.dz-bigcanvas-bar .btn.small{min-height:40px;padding:8px 14px}
+.dz-bigcanvas-wrap{flex:1;min-height:0;display:flex}
+.dz-bigcanvas-cv{flex:1;width:100%;height:100%;display:block;background:#fff;border:1.5px solid var(--line);border-radius:14px;touch-action:none}
 .dz-grade-status{margin-top:10px;font-size:14px;line-height:1.65;font-weight:600}
 .dz-grade-status:not(:empty){background:var(--chip);color:var(--ink);border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;text-align:left}
 /* 批改结果：一眼看清谁批改——AI=紫色徽章，本地=黄色徽章；每小题分「你的答案 / 批改 / 参考答案」三块 */
@@ -4453,7 +4460,7 @@ var a=ans[i]||{t:"",sk:""};
 html+='<div class="subq"><div class="qtext">'+esc(sub.q)+'（'+sub.pts+'分）</div>';
 if(sub.sketch){
 html+='<canvas class="dz-sketch" data-open-sketch="'+i+'" width="900" height="520" aria-label="草图画板"></canvas>';
-html+='<div class="dz-sketch-row"><button type="button" class="btn ghost small" data-open-undo="'+i+'" disabled>撤销上一笔</button><button type="button" class="btn ghost small" data-open-redo="'+i+'" disabled>重做</button><button type="button" class="btn ghost small" data-open-clear="'+i+'">清除草图</button><span class="note">用手指或鼠标在画板上画草图</span></div>';
+html+='<div class="dz-sketch-row"><button type="button" class="btn small" data-open-big="'+i+'">大画布画图</button><button type="button" class="btn ghost small" data-open-undo="'+i+'" disabled>撤销上一笔</button><button type="button" class="btn ghost small" data-open-redo="'+i+'" disabled>重做</button><button type="button" class="btn ghost small" data-open-clear="'+i+'">清除草图</button><span class="note">用手指或鼠标在画板上画草图</span></div>';
 }
 html+='<textarea class="dz-open-input'+(sub.one?" one":"")+'" data-open-sub="'+i+'" rows="'+(sub.one?1:3)+'" placeholder="'+(sub.sketch?"在这里用文字标注说明你的草图…":"在这里写你的答案…")+'">'+esc(a.t||"")+'</textarea>';
 html+='</div>';
@@ -4531,6 +4538,86 @@ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
 pushHistory(true);
 ans[idx].sk="";
 paintStatus(root,item,ans);
+});
+/* 大画布：全屏画图，撤销/重做/清除，保存后回填小画板；取消不改原草图 */
+var bigBtn=root.querySelector('[data-open-big="'+idx+'"]');
+if(bigBtn)bigBtn.addEventListener("click",function(){
+ensureBase();
+var ov=document.createElement("div");
+ov.className="dz-bigcanvas";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","草图大画布");
+ov.innerHTML='<div class="dz-bigcanvas-bar"><span class="t">草图大画布</span>'
++'<button type="button" class="btn ghost small" data-big-undo>撤销</button>'
++'<button type="button" class="btn ghost small" data-big-redo>重做</button>'
++'<button type="button" class="btn ghost small" data-big-clear>清除</button>'
++'<button type="button" class="btn ghost small" data-big-cancel>取消</button>'
++'<button type="button" class="btn small" data-big-save data-close>保存返回</button></div>'
++'<div class="dz-bigcanvas-wrap"><canvas class="dz-bigcanvas-cv" aria-label="全屏草图画板"></canvas></div>';
+document.body.appendChild(ov);
+var bcv=ov.querySelector(".dz-bigcanvas-cv"),bctx=bcv.getContext("2d");
+/* 内部像素按屏幕比例放大，竖屏也能画满；保存时等比回填 900x520，不变形 */
+var bw=1600,bh=Math.round(1600*Math.max(0.5,Math.min(2.2,window.innerHeight/Math.max(1,window.innerWidth))));
+bcv.width=bw;bcv.height=bh;
+bctx.fillStyle="#ffffff";bctx.fillRect(0,0,bw,bh);
+bctx.strokeStyle="#222222";bctx.lineWidth=Math.max(5,Math.round(bw/220));bctx.lineCap="round";bctx.lineJoin="round";
+var bHist=[],bIdx=-1,bBlank=!ans[idx].sk,bToken=0;
+var bUndo=ov.querySelector("[data-big-undo]"),bRedo=ov.querySelector("[data-big-redo]");
+function bSnap(blank){try{return{url:bcv.toDataURL("image/jpeg",0.78),blank:!!blank};}catch(e){return{url:"",blank:!!blank};}}
+function bPaint(){bUndo.disabled=bIdx<=0;bRedo.disabled=bIdx<0||bIdx>=bHist.length-1;}
+function bPush(blank){bHist=bHist.slice(0,bIdx+1);bHist.push(bSnap(blank));if(bHist.length>40)bHist.shift();bIdx=bHist.length-1;bPaint();}
+function bApply(entry){
+var token=++bToken;
+if(entry.url){var im=new Image();im.onload=function(){if(token!==bToken)return;bctx.fillStyle="#ffffff";bctx.fillRect(0,0,bw,bh);bctx.drawImage(im,0,0,bw,bh);};im.src=entry.url;}
+bPaint();
+}
+function bInit(){
+/* 把现有草图等比放进大画布居中，接着画不丢 */
+if(ans[idx].sk){var im=new Image();im.onload=function(){
+var sc=Math.min(bw/cv.width,bh/cv.height),w=cv.width*sc,h=cv.height*sc;
+bctx.drawImage(im,(bw-w)/2,(bh-h)/2,w,h);
+bHist=[bSnap(false)];bIdx=0;bPaint();
+};im.onerror=function(){bHist=[bSnap(true)];bIdx=0;bPaint();};im.src=ans[idx].sk;}
+else{bHist=[bSnap(true)];bIdx=0;bPaint();}
+}
+bInit();
+bUndo.addEventListener("click",function(){if(bIdx>0){bIdx--;bApply(bHist[bIdx]);}});
+bRedo.addEventListener("click",function(){if(bIdx>=0&&bIdx<bHist.length-1){bIdx++;bApply(bHist[bIdx]);}});
+ov.querySelector("[data-big-clear]").addEventListener("click",function(){
+if(bIdx>=0&&bHist[bIdx].blank)return;
+bctx.fillStyle="#ffffff";bctx.fillRect(0,0,bw,bh);bPush(true);
+});
+function bClose(){if(ov.parentNode)ov.parentNode.removeChild(ov);}
+ov.querySelector("[data-big-cancel]").addEventListener("click",bClose);
+ov.querySelector("[data-big-save]").addEventListener("click",function(){
+var blank=bIdx>=0?bHist[bIdx].blank:!ans[idx].sk;
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+if(!blank){
+var sc=Math.min(cv.width/bw,cv.height/bh),w=bw*sc,h=bh*sc;
+ctx.drawImage(bcv,(cv.width-w)/2,(cv.height-h)/2,w,h);
+}
+pushHistory(blank);
+ans[idx].sk=blank?"":history[hIndex].url;
+paintStatus(root,item,ans);
+bClose();
+});
+var bDrawing=false,bLast=null;
+function bPos(e){var r=bcv.getBoundingClientRect();return{x:(e.clientX-r.left)*bw/r.width,y:(e.clientY-r.top)*bh/r.height};}
+bcv.addEventListener("pointerdown",function(e){
+bDrawing=true;bLast=bPos(e);
+bctx.beginPath();bctx.moveTo(bLast.x,bLast.y);bctx.lineTo(bLast.x,bLast.y);bctx.stroke();
+try{bcv.setPointerCapture(e.pointerId);}catch(err){}
+e.preventDefault();e.stopPropagation();
+});
+bcv.addEventListener("pointermove",function(e){
+if(!bDrawing)return;var p=bPos(e);
+bctx.beginPath();bctx.moveTo(bLast.x,bLast.y);bctx.lineTo(p.x,p.y);bctx.stroke();
+bLast=p;e.preventDefault();e.stopPropagation();
+});
+function bEnd(){if(!bDrawing)return;bDrawing=false;bPush(false);}
+bcv.addEventListener("pointerup",bEnd);
+bcv.addEventListener("pointercancel",bEnd);
+["touchstart","touchmove","touchend","touchcancel"].forEach(function(type){
+ov.addEventListener(type,function(e){e.stopPropagation();},{passive:true});
+});
 });
 paintButtons();
 if(hadSketch){
@@ -5267,7 +5354,7 @@ function dzCleanQ(q){
   var _svg=dzSafeSvg(q[7]);if(_svg)out.push(_svg);
   return out;
 }
-var DZ_CHAPTER_RULES={it:[/二进制|进制|编码|数据|电子表格|大数据/,/Python|算法|二分|排序|查找|流程图/,/网络|信息|计算机|软件|数据库|物联网|云计算|人工智能|多媒体|硬件/],tech:[/设计|技术|人机|知识产权/,/结构|流程|材料|连接|图样/,/系统|控制/],music:[/拍号|音符|记号|音高|力度|唱名|五线谱|速度|休止符|音乐要素/,/中国音乐|民族|戏曲|乐队/,/西方|体裁/],art:[/美术基础|美术门类|建筑|工艺/,/中国美术/,/西方美术|流派/],labour:[/劳动|职业|团队|时间|目标|创新|家务|农业|生活/,/安全|健康|消防|急救|交通|食品/,/环境|垃圾|网络|权益|消费者|志愿|研究|数据/]};
+var DZ_CHAPTER_RULES={it:[/二进制|进制|编码|数据|电子表格|大数据/,/Python|算法|二分|排序|查找|流程图/,/网络|信息|计算机|软件|数据库|物联网|云计算|人工智能|多媒体|硬件/],tech:[/设计|技术|人机|知识产权/,/结构|流程|材料|连接|图样/,/系统|控制/],music:[/拍号|音符|记号|音高|力度|唱名|五线谱|速度|休止符|音乐要素|欣赏|评价|表现要素|乐谱|主题/,/中国音乐|中国传统|民族|戏曲|乐队/,/西方|体裁|中外作品|流派|时期|音乐家/],art:[/美术基础|美术门类|建筑|工艺|美术鉴赏|鉴赏|文化责任|草图/,/中国美术/,/西方美术|流派/],labour:[/劳动|职业|团队|时间|目标|创新|家务|农业|生活/,/安全|健康|消防|急救|交通|食品/,/环境|垃圾|网络|权益|消费者|志愿|研究|数据/]};
 function dzClassifiedQ(q){if(!q)return false;if(q[6]&&q[6]!=="judge")return true;var rules=DZ_CHAPTER_RULES[q[0]]||[];for(var i=0;i<rules.length;i++)if(rules[i].test(String(q[1]||"")))return true;return false;}
 function validQ(q){return !!dzCleanQ(q);}
 function validBankQ(q){return !!dzCleanQ(q);}
@@ -5715,7 +5802,8 @@ function mergeBank(list){
   }
   return{added:fresh.length,total:Q.length};
 }
-function loadExtraBank(){
+var DZ_OFFTOPIC=["自己设计的杯子外观想防止别人仿冒，应申请（　）", "以四分音符为一拍，附点二分音符的时值是（　）", "有人中暑晕倒，应首先（　）", "骑电动自行车上路，正确的是（　）", "陌生人网上要你的身份证照片和验证码，应该（　）", "买到过期食品，维权途径不包括（　）", "【判断】短信验证码可以告诉自称客服的陌生人。", "商标的作用是（　）", "使用他人专利技术应（　）", "拍号 3/8 表示（　）", "拍号 2/2 表示（　）", "拍号 4/2 表示（　）", "拍号 9/8 表示（　）", "3/8 拍音乐的强弱规律是（　）", "以四分音符为一拍，附点四分音符的时值是（　）", "以四分音符为一拍，附点八分音符的时值是（　）", "以四分音符为一拍，三十二分音符的时值是（　）", "以四分音符为一拍，附点全音符的时值是（　）", "一个八度之内包含的半音个数是（　）", "音符上方的小圆点 • 表示（　）", "音符上方的弧线（连音线）表示（　）", "记号 𝄐（延长记号）表示（　）", "反复记号的作用是（　）", "重音记号 ＞ 写在音符上方（小）表示（　）", "布达拉宫位于（　）", "平均数容易受（　）影响", "中位数指的是（　）", "众数指的是（　）", "急救电话是（　）", "交通事故报警电话是（　）", "消费者投诉电话是（　）", "发现有人落水，正确做法是（　）", "地震发生时在室内，应该（　）", "雷雨天在户外，应该（　）", "烫伤后第一步应该（　）", "流鼻血时正确做法是（　）", "扭伤后应该（　）", "中暑的早期症状不包括（　）", "预防近视的做法是（　）", "每天睡眠时间中学生应保证约（　）", "均衡饮食指的是（　）", "运动前热身的作用是（　）", "传染病预防的基本措施是（　）", "过马路时应该（　）", "乘坐汽车时应该（　）", "网购时保护个人信息的做法是（　）", "遇到校园欺凌，应该（　）", "心理压力大时，健康的做法是（　）", "塑料污染的危害是（　）", "植树造林的作用不包括（　）", "雾霾天出门应该（　）", "网络谣言的特点是（　）", "在网上发布他人隐私照片是（　）", "下载盗版软件的危害是（　）", "网络购物收到假货，应该（　）", "七天无理由退货适用于（　）", "发票的作用是（　）", "未成年人上网应该（　）", "游戏充值前应该（　）", "遇到网络诈骗，应该（　）", "陌生人发来中奖链接，正确做法是（　）", "知识产权包括（　）", "抄袭他人作文发表是（　）", "消费者享有的权利不包括（　）", "商家虚假宣传侵犯了消费者的（　）", "使用公共WiFi时，不应该（　）", "设置账号密码时应该（　）", "手机丢失后第一步应该（　）", "【判断】外观设计专利保护产品的形状图案。", "【判断】附点二分音符的时值是3拍（四分音符为一拍）。", "【判断】陌生链接不要随便点。", "【判断】熬夜学习效率更高。", "【判断】买到假货只能自认倒霉。"];function dzPruneOffTopic(){try{if(!bridge||!bridge.bank)return;var Q=bridge.bank(),set={};DZ_OFFTOPIC.forEach(function(s){set[s]=1;});for(var i=Q.length-1;i>=0;i--){if(set[Q[i][2]])Q.splice(i,1);}}catch(e){}}
+function loadExtraBank(){dzPruneOffTopic();
   var extra=load(BANK_EXTRA_KEY,[]);
   if(Array.isArray(extra)&&extra.length){
     var kept=extra.map(dzCleanQ).filter(function(q){return q&&dzClassifiedQ(q);});
@@ -11394,6 +11482,9 @@ html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
   },true);
 
   function handleBack(prev){
+    /* 草图大画布打开时，系统返回=保存返回，不丢草图。 */
+    var big=document.querySelector(".dz-bigcanvas [data-big-save]");
+    if(big){big.click();return true;}
     /* 自定义弹窗优先取消/关闭，不退桌面。 */
     var dialog=$("dzDialogOverlay");
     if(shown(dialog)){dialog.click();return true;}
