@@ -1,14 +1,14 @@
 {
-  "version": "0.6.17",
-  "versionCode": 37,
+  "version": "0.6.18",
+  "versionCode": 38,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk",
-    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk",
-    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk",
+    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk",
+    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@f354f6fdc08ff998eecacfdda9c3e8e702001a72/danzhao/app.apk"
   ],
-  "notes": "C服务器经官网转发国内可连、去掉邮箱找回只留密保、错题本筛选缩小多选、易错点讲更细、游客横幅全界面显示、默认只做新题10题、历史记录可折叠",
-  "sha256": "a5f04bdad88ad23138a7dd88ffd9e598c76106ca6408ed5c7ed5c534f8b8e777",
-  "size": 455620
+  "notes": "首页放中间、章节练习、答案解析可收起、说明简化、字号统一、排版紧凑、返回逐级、弹窗换新",
+  "sha256": "323ccb81f9e0884c2cedb42cbb3772a4ccf3ef70066d8e1ad23f63c31f06c4b6",
+  "size": 463812
 }
