@@ -17,7 +17,8 @@
 <meta property="og:title" content="广西单招职业适应性测试刷题软件">
 <meta property="og:description" content="按广西统考大纲刷题，题库1200道每天新增200道，每日76题300分整卷，免费。">
 <meta property="og:url" content="https://danzhao-beikao.pages.dev/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"广西单招备考","url":"https://danzhao-beikao.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Android, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"广西单招职业适应性测试刷题软件"}</script><style>/*防闪现：全部样式在head解析完前不画旧版绿色首屏*/html{background:#f2f2f7}html[data-theme="dark"]{background:#000}html.dz-boot body{visibility:hidden!important}</style><script>(function(){var d=document.documentElement;d.classList.add('dz-boot');function r(){d.classList.remove('dz-boot');}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',r);else r();setTimeout(r,3000);})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"广西单招备考","url":"https://danzhao-beikao.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Android, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"广西单招职业适应性测试刷题软件"}</script><style>/*防闪现：全部样式在head解析完前不画旧版绿色首屏*/html{background:#f2f2f7}html[data-theme="dark"]{background:#000}html.dz-boot body{visibility:hidden!important}#menuStatsCard:has(>#menuStats[style*="display: none"]){display:none!important}
+</style><script>(function(){var d=document.documentElement;d.classList.add('dz-boot');function r(){d.classList.remove('dz-boot');}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',r);else r();setTimeout(r,3000);})();</script>
 <script>(function(){var d=document.documentElement;if(navigator.userAgent.indexOf('DanZhaoApp')!==-1)d.classList.add('in-app');d.classList.add('dz-start');try{if(localStorage.getItem('danzhao_cloud_v1'))d.classList.add('dz-autologin');}catch(e){}
 /* 夜间模式：默认跟随系统，可在「我的」切跟随系统/浅色/深色并记住（danzhao_theme_v1） */
 var KEY='danzhao_theme_v1',mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
@@ -3853,7 +3854,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
     <div id="mySubj"></div>
   </div>
 
-  <div class="card menucard">
+  <div class="card menucard" id="menuStatsCard" style="display:none">
     <button type="button" class="menurow" id="menuStats"><span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="qtx"><b>数据统计</b></span><span class="chev">›</span></button>
   </div>
 
@@ -9537,13 +9538,13 @@ window.__dzSha256=window.__dzSha256||async function(t){
 var OWNER_HASH="f0e7f6b2e76198d434f5c2ac242292fdd54c828622070f5346d9d81af1df9305",isOwner=false;
 async function sha(t){return window.__dzSha256(t);}
 async function gate(){
- try{if(localStorage.getItem("danzhao_intentional_logout_v1")){isOwner=false;var _m=document.getElementById("menuStats");if(_m)_m.style.display="none";return false;}}catch(e){}
+ try{if(localStorage.getItem("danzhao_intentional_logout_v1")){isOwner=false;var _m=document.getElementById("menuStats");if(_m)_m.style.display="none";var _mc=document.getElementById("menuStatsCard");if(_mc)_mc.style.display="none";return false;}}catch(e){}
  var u="";try{u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||(typeof currentUser==="function"&&currentUser())||"";if(u==="__guest__")u="";
   if(!u){var _c=JSON.parse(localStorage.getItem("danzhao_cloud_v1")||"null");if(_c&&_c.username)u=_c.username;}
   /* 账号隔离：统计权限只认当前登录/当前账号，不认 lastUser/唯一账号兜底 */
  }catch(e){}
  isOwner=!!u&&(await sha(String(u)))===OWNER_HASH;
- var m=document.getElementById("menuStats");if(m)m.style.display=isOwner?"":"none";
+ var m=document.getElementById("menuStats");if(m)m.style.display=isOwner?"":"none";var mc=document.getElementById("menuStatsCard");if(mc)mc.style.display=isOwner?"":"none";
  if(!isOwner){var v=document.getElementById("view-stats");if(v&&!v.classList.contains("hidden")){v.classList.add("hidden");var my=document.getElementById("view-my");if(my)my.classList.remove("hidden");}}
  return isOwner;
 }
