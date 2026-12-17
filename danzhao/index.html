@@ -377,7 +377,7 @@ input,select,textarea{outline:none}
 .gatebox input:focus,.card label.field input:focus,.gatebox select:focus,.card select:focus{outline:none;border-color:rgba(53,201,171,.65);box-shadow:0 0 0 3px rgba(29,183,154,.14)}
 .toast{z-index:60}
 @media(prefers-reduced-motion:reduce){button:active,.btn:active,.chip:active,.opt:active,nav button:active{transform:none}}
-/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.12.apk，App 内隐藏） */
+/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.13.apk，App 内隐藏） */
 .apkdl{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
 .apkdl:active{transform:scale(.98);filter:brightness(1.12)}
 /* 今日任务直达按钮 */
@@ -3374,7 +3374,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
       <div class="landing-feat"><span class="landing-fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span><b>不用注册也能刷</b></div>
     </div>
     <button class="landing-btn enter" id="landingEnter" type="button">网页版刷题</button>
-    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.12.apk">下载安卓版</a>
+    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.13.apk">下载安卓版</a>
     <button class="landing-login" id="landingLogin" type="button">已有账号，登录</button>
     <p class="landing-note" id="landingVersion">当前版本 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
@@ -3452,7 +3452,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
         <div id="stageNow"></div>
       </div>
     </div>
-    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.12.apk">下载安卓版</a>
+    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.13.apk">下载安卓版</a>
   </div>
   
 
@@ -3546,6 +3546,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
       <button class="btn ghost" id="doneWrong">重做错题</button>
       <button class="btn" id="doneAgain">再来一组</button>
     </div>
+    <div class="row"><button class="btn ghost" id="doneBack">‹ 返回</button></div>
   </div>
 
   <div class="card hidden" id="compPlay">
@@ -5224,7 +5225,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.12";window.__dzAppVersion=APP_VERSION;
+var APP_VERSION="0.6.13";window.__dzAppVersion=APP_VERSION;
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
@@ -9151,7 +9152,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   if(subj&&!subj.children.length)
    subj.innerHTML='<div class="subjrow"><span>各科进度</span><span class="r">开始刷题后显示</span></div>';
   ['landingApk','apkBtn'].forEach(function(id){
-   var a=$(id);if(a)a.setAttribute('download','广西单招备考-'+(window.__dzAppVersion||'0.6.12')+'.apk')});
+   var a=$(id);if(a)a.setAttribute('download','广西单招备考-'+(window.__dzAppVersion||'0.6.13')+'.apk')});
  }
  fix();setInterval(fix,800);
 })();
@@ -9877,6 +9878,23 @@ function wrap(){
  fn.__dzTodayWrap=true;window.__dzHandleBack=fn;
 }
 wrap();setInterval(wrap,500);
+})();
+</script>
+<script id="dzDoneBackV1">
+(function(){
+if(window.__dzDoneBackInstalled)return;window.__dzDoneBackInstalled=true;
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest||!t.closest("#doneBack"))return;
+ var done=document.getElementById("quizDone"),setup=document.getElementById("quizSetup");
+ if(done)done.classList.add("hidden");
+ if(setup)setup.classList.remove("hidden");
+ if(window.__dzReturnToToday){
+   window.__dzReturnToToday=false;
+   var tb=document.querySelector('#tabbar button[data-view="today"]');
+   if(tb){window.__dzIgnoreTabUntil=Date.now()+1000;tb.click();return;}
+ }
+ window.scrollTo(0,0);
+});
 })();
 </script>
 </body>
