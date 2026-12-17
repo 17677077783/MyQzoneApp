@@ -18,6 +18,7 @@
 <meta property="og:description" content="按广西统考大纲刷题，题库2200道每天新增200道，每日76题300分整卷，免费。">
 <meta property="og:url" content="https://danzhao-beikao.pages.dev/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"广西单招备考","url":"https://danzhao-beikao.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Android, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"广西单招职业适应性测试刷题软件"}</script><style>/*防闪现：全部样式在head解析完前不画旧版绿色首屏*/html{background:#f2f2f7}html[data-theme="dark"]{background:#000}html.dz-boot body{visibility:hidden!important}#menuStatsCard:has(>#menuStats[style*="display: none"]){display:none!important}
+.qimg{margin:10px auto;text-align:center}.qimg svg{width:100%;max-width:340px;height:auto;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px}
 </style><script>(function(){var d=document.documentElement;d.classList.add('dz-boot');function r(){d.classList.remove('dz-boot');}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',r);else r();setTimeout(r,3000);})();</script>
 <script>(function(){var d=document.documentElement;if(navigator.userAgent.indexOf('DanZhaoApp')!==-1)d.classList.add('in-app');d.classList.add('dz-start');try{if(localStorage.getItem('danzhao_cloud_v1'))d.classList.add('dz-autologin');}catch(e){}
 /* 夜间模式：默认跟随系统，可在「我的」切跟随系统/浅色/深色并记住（danzhao_theme_v1） */
@@ -3474,7 +3475,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
     <p class="landing-tag">职业适应性测试刷题</p>
     <div><span class="landing-count" id="landingCount">2027年3月21日下午考试 · 满分300分</span></div>
     <div class="landing-stats">
-      <div><b id="landingQCount">928</b><span>道练习题</span></div>
+      <div><b id="landingQCount">3500</b><span>道练习题</span></div>
       <div><b>5</b><span>个科目全覆盖</span></div>
       <div><b>300分</b><span>整卷模拟</span></div>
     </div>
@@ -3770,7 +3771,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
       <div class="qmeta"><span><span class="tag" id="dTag"></span> <span id="dTopic"></span></span><span id="dPos"></span></div>
       <div class="bar"><i id="dBar" style="width:0%"></i></div>
       <h2 id="dTitle" style="font-size:18px"></h2>
-      <div class="qtext" id="dText"></div>
+      <div class="qtext" id="dText"></div><div id="dImg"></div>
       <div class="opts" id="dOpts"></div>
       <div class="feedback" id="dFb"></div>
       <div id="dDone" class="hidden"></div>
@@ -5250,6 +5251,8 @@ function restoreAvatarFromRankRow(account){
 var papersData=load(PAPER_KEY,null);
 var doneData=load(DONE_KEY,{});
 var DZ_SUBJ_ALIAS={gt:"tech",mu:"music",ar:"art",la:"labour",general:"tech",labor:"labour"};
+function dzSafeSvg(v){if(typeof v!=="string"||v.length>9000)return "";v=v.trim();if(!/^<svg[\s>]/.test(v))return "";if(/<script|<foreignObject|\son\w+\s*=|href\s*=|url\s*\(/i.test(v))return "";return v;}
+window.__dzQImg=function(q){var v=q&&dzSafeSvg(q[7]);return v?'<div class="qimg">'+v+'</div>':"";};
 function dzCleanQ(q){
   if(!Array.isArray(q)||q.length<6)return null;
   var subj=DZ_SUBJ_ALIAS[q[0]]||q[0];
@@ -5260,7 +5263,8 @@ function dzCleanQ(q){
   if(!Number.isInteger(q[4])||q[4]<0||q[4]>=q[3].length)return null;
   if(!q[2].trim()||q[2].length>2000||q[1].length>100||q[5].length>3000)return null;
   var out=[subj,q[1].trim(),q[2].trim(),q[3].map(function(x){return x.trim();}),q[4],q[5].trim()];
-  if(q[6]==="judge"||(typeof q[6]==="string"&&/^comp:[A-Za-z0-9_-]{1,64}$/.test(q[6])))out.push(q[6]);
+  if(q[6]==="judge"||(typeof q[6]==="string"&&/^comp:[A-Za-z0-9_-]{1,64}$/.test(q[6])))out.push(q[6]);else out.push("");
+  var _svg=dzSafeSvg(q[7]);if(_svg)out.push(_svg);
   return out;
 }
 function validQ(q){return !!dzCleanQ(q);}
@@ -5471,7 +5475,7 @@ function showPaperRecord(key,attemptIdx,onlyWrong,jumpIdx){
       +'<div class="rmeta">第 '+(i+1)+" 题 · "+esc(SUBJ[q[0]]||"综合")+(q[1]?" · "+esc(q[1]):"")
       +(at?'<span class="badge '+(chosen==null?"blank":ok?"ok":"no")+'">'
         +(chosen==null?"未答":ok?"答对":"答错")+"</span>":"")+"</div>"
-      +'<div class="qtext" style="font-size:16px">'+esc(q[2]||"")+"</div>"
+      +'<div class="qtext" style="font-size:16px">'+esc(q[2]||"")+"</div>"+window.__dzQImg(q)
       +(at?'<div class="ansline">你选了：'+(chosen==null?"（没选）":keys[chosen]+". "+esc(q[3][chosen]||""))+"</div>":"")
       +window.__dzExplain(q,chosen,ok)+"</div>";
   });
@@ -5668,7 +5672,7 @@ function renderPapers(note){
 }
 /* ---------- 云端题库扩充：bank 新题合并进本地题库 ---------- */
 var BANK_EXTRA_KEY="danzhao_bank_extra_v1";
-function stemKey(q){return String(q&&q[2]||"").replace(/\s+/g," ").trim();}
+function stemKey(q){var t=String(q&&q[2]||"").replace(/\s+/g," ").trim();var im=q&&q[7]?String(q[7]):"";return im?t+"|img"+im.length+"|"+im.slice(0,120):t;}
 function bankTotal(){
   if(bridge&&bridge.bank)return bridge.bank().length;
   return window.Q?window.Q.length:0;
@@ -5843,7 +5847,7 @@ function showPaperQ(){
   var q=cur.paper.questions[cur.pos],chosen=cur.answers[cur.pos];
   $("dTag").textContent=SUBJ[q[0]]||"综合";
   $("dTopic").textContent=q[1]||"";
-  $("dText").textContent=q[2]||"";
+  $("dText").textContent=q[2]||"";var _di=$("dImg");if(_di)_di.innerHTML=window.__dzQImg(q);
   $("dOpts").innerHTML=q[3].map(function(o,i){
     return '<button class="opt'+(i===chosen?" sel":"")+'" data-j="'+i+'" aria-pressed="'+(i===chosen)+'"><span class="k">'+keys[i]+'</span><span>'+esc(o)+"</span></button>";
   }).join("");
@@ -5914,7 +5918,7 @@ function finishPaper(){
       return '<div class="reviewitem '+(ok?"good":"bad")+'">'
         +'<div class="rmeta">第 '+(i+1)+" 题 · "+esc(SUBJ[q[0]]||"综合")+(q[1]?" · "+esc(q[1]):"")
         +'<span class="badge '+(chosen==null?"blank":ok?"ok":"no")+'">'+(chosen==null?"未答":ok?"答对":"答错")+"</span></div>"
-        +'<div class="qtext" style="font-size:16px">'+esc(q[2]||"")+"</div>"
+        +'<div class="qtext" style="font-size:16px">'+esc(q[2]||"")+"</div>"+window.__dzQImg(q)
         +'<div class="ansline">你选了：'+(chosen==null?"（没选）":keys[chosen]+". "+esc(q[3][chosen]||""))+"</div>"
         +window.__dzExplain(q,chosen,ok)+"</div>";
     }).join("");
