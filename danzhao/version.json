@@ -1,1 +1,14 @@
-{"apk": "https://danzhao-beikao.pages.dev/app.apk", "apks": ["https://danzhao-beikao.pages.dev/app.apk", "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@147fcbc84d5bd796b2aeb198a391c1c278df642c/danzhao/app.apk", "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@147fcbc84d5bd796b2aeb198a391c1c278df642c/danzhao/app.apk", "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@147fcbc84d5bd796b2aeb198a391c1c278df642c/danzhao/app.apk"], "notes": "三服务器同步面板新样式、C服务器连接重试、反馈仅登录用户、去掉立即同步按钮、大题本地与AI双分数、错题本题型筛选与折叠", "sha256": "f8263ed6a415fb9fe96c5c7b17c7906bd4ae96447ee69f7b1edb2825f09feef3", "size": 451524, "version": "0.6.16", "versionCode": 36}
+{
+  "version": "0.6.17",
+  "versionCode": 37,
+  "apk": "https://danzhao-beikao.pages.dev/app.apk",
+  "apks": [
+    "https://danzhao-beikao.pages.dev/app.apk",
+    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk",
+    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk",
+    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7ae9939a165c12030103ea97035fba10fa9c46d3/danzhao/app.apk"
+  ],
+  "notes": "C服务器经官网转发国内可连、去掉邮箱找回只留密保、错题本筛选缩小多选、易错点讲更细、游客横幅全界面显示、默认只做新题10题、历史记录可折叠",
+  "sha256": "a5f04bdad88ad23138a7dd88ffd9e598c76106ca6408ed5c7ed5c534f8b8e777",
+  "size": 455620
+}
