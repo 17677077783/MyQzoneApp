@@ -3475,7 +3475,7 @@ html[data-theme="dark"] .landing-btn.apk{background:linear-gradient(160deg,rgba(
     <p class="landing-tag">职业适应性测试刷题</p>
     <div><span class="landing-count" id="landingCount">2027年3月21日下午考试 · 满分300分</span></div>
     <div class="landing-stats">
-      <div><b id="landingQCount">3500</b><span>道练习题</span></div>
+      <div><b id="landingQCount">3246</b><span>道练习题</span></div>
       <div><b>5</b><span>个科目全覆盖</span></div>
       <div><b>300分</b><span>整卷模拟</span></div>
     </div>
@@ -5267,6 +5267,8 @@ function dzCleanQ(q){
   var _svg=dzSafeSvg(q[7]);if(_svg)out.push(_svg);
   return out;
 }
+var DZ_CHAPTER_RULES={it:[/二进制|进制|编码|数据|电子表格|大数据/,/Python|算法|二分|排序|查找|流程图/,/网络|信息|计算机|软件|数据库|物联网|云计算|人工智能|多媒体|硬件/],tech:[/设计|技术|人机|知识产权/,/结构|流程|材料|连接|图样/,/系统|控制/],music:[/拍号|音符|记号|音高|力度|唱名|五线谱|速度|休止符|音乐要素/,/中国音乐|民族|戏曲|乐队/,/西方|体裁/],art:[/美术基础|美术门类|建筑|工艺/,/中国美术/,/西方美术|流派/],labour:[/劳动|职业|团队|时间|目标|创新|家务|农业|生活/,/安全|健康|消防|急救|交通|食品/,/环境|垃圾|网络|权益|消费者|志愿|研究|数据/]};
+function dzClassifiedQ(q){if(!q)return false;if(q[6]&&q[6]!=="judge")return true;var rules=DZ_CHAPTER_RULES[q[0]]||[];for(var i=0;i<rules.length;i++)if(rules[i].test(String(q[1]||"")))return true;return false;}
 function validQ(q){return !!dzCleanQ(q);}
 function validBankQ(q){return !!dzCleanQ(q);}
 function cleanPapers(data){
@@ -5695,7 +5697,7 @@ function mergeBank(list){
   var fresh=[];
   list.forEach(function(rawQ){
     var q=dzCleanQ(rawQ);
-    if(!q)return;
+    if(!q||!dzClassifiedQ(q))return;
     var k=stemKey(q);
     if(seen[k])return;
     seen[k]=true;fresh.push(q);
@@ -5715,7 +5717,11 @@ function mergeBank(list){
 }
 function loadExtraBank(){
   var extra=load(BANK_EXTRA_KEY,[]);
-  if(Array.isArray(extra)&&extra.length)mergeBank(extra);
+  if(Array.isArray(extra)&&extra.length){
+    var kept=extra.map(dzCleanQ).filter(function(q){return q&&dzClassifiedQ(q);});
+    if(kept.length!==extra.length)save(BANK_EXTRA_KEY,kept);
+    mergeBank(kept);
+  }
   updateBankInfo();
 }
 var papersFetching=null;
@@ -5725,7 +5731,7 @@ function previewBankAdded(list){
   var seen=Object.create(null),added=0;
   bridge.bank().forEach(function(q){seen[stemKey(q)]=true;});
   list.forEach(function(rawQ){
-    var q=dzCleanQ(rawQ);if(!q)return;
+    var q=dzCleanQ(rawQ);if(!q||!dzClassifiedQ(q))return;
     var k=stemKey(q);if(seen[k])return;
     seen[k]=true;added++;
   });
@@ -11106,7 +11112,7 @@ html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
 <script>
 /* ===== 章节练习：科目 → 大纲章节 → 知识点树形 =====
    题库 q=[科目,知识点,题干,选项,答案,解析,题型]，按知识点映射到大纲大章，
-   没映射到的进「其他知识点」。点练习把题目下标集交给核心组题过滤
+   没映射到的不进章节。点练习把题目下标集交给核心组题过滤
    (window.__dzChapterSet)，答题/错题/同步全走原刷题流程。 */
 (function(){
   "use strict";
@@ -11139,7 +11145,7 @@ html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
   function chapterOf(subj,topic){
     var rules=CHAPTERS[subj]||[];
     for(var i=0;i<rules.length;i++)if(rules[i][1].test(topic))return rules[i][0];
-    return "其他知识点";
+    return null;
   }
   function build(){
     var b=bridge();if(!b||!b.bank)return null;
@@ -11151,6 +11157,7 @@ html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
       if(q[6]&&q[6]!=="judge")return; /* 综合大题不进章节练习 */
       var topic=String(q[1]||"未分类").trim()||"未分类";
       var chName=chapterOf(q[0],topic);
+      if(!chName)return;
       var S=subjects[q[0]];
       if(!S.chapters[chName]){S.chapters[chName]={total:0,done:0,seen:0,right:0,topics:{},order:[],idx:[]};S.order.push(chName);}
       var C=S.chapters[chName];
@@ -11163,7 +11170,7 @@ html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
       });
       C.idx.push(idx);T.idx.push(idx);
     });
-    /* 章节按大纲顺序排，其他知识点垫底；知识点按题数多到少 */
+    /* 章节按大纲顺序排；知识点按题数多到少 */
     ORDER.forEach(function(s){
       var S=subjects[s],names=(CHAPTERS[s]||[]).map(function(r){return r[0];});
       S.order.sort(function(a,b){
