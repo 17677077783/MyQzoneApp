@@ -1,13 +1,1 @@
-{
-  "version": "0.6.10",
-  "versionCode": 27,
-  "apk": "https://danzhao-beikao.pages.dev/app.apk",
-  "apks": [
-    "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@56d140b78b89d2f078cefb8c3085557fb6d3a2d4/danzhao/app.apk",
-    "https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@56d140b78b89d2f078cefb8c3085557fb6d3a2d4/danzhao/app.apk"
-  ],
-  "sha256": "22971954231051ce95afa68b94854c0ac73bf68ce216bceafc5b58763f26ddc4",
-  "size": 418756,
-  "notes": "每日整卷76题、题库扩充、统计与反馈修复"
-}
+{"apk":"https://danzhao-beikao.pages.dev/app.apk","apks":["https://danzhao-beikao.pages.dev/app.apk","https://cdn.jsdelivr.net/gh/liaojiazhou/MyQzoneApp@5f7ff27673ddd2c873e1694739ebdfec15e3d7bc/danzhao/app.apk","https://cdn.jsdelivr.net/gh/17677077783/MyQzoneApp@5f7ff27673ddd2c873e1694739ebdfec15e3d7bc/danzhao/app.apk"],"notes":"平板适配优化、我的进度显示总题量","sha256":"c269496b24859c7220b7d66919255697ccf779b460170be9cca21b8c95a1ff75","size":422852,"version":"0.6.11","versionCode":28}
