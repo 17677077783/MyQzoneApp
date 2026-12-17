@@ -3431,6 +3431,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
 #rankRefresh{flex:none!important;width:auto!important;min-width:96px;min-height:38px!important;padding:8px 20px!important;border-radius:999px;font-size:14px}
 @media(max-width:380px){#rankList .rankrow{grid-template-columns:26px 36px minmax(0,1fr) 88px;gap:7px;padding:10px 6px!important}#rankList .rankavatar{width:36px!important;height:36px!important}#rankList .ranknums{width:88px;max-width:88px!important}}
 </style>
+<style id="dzLandingSafeBottom">#landing{padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-sizing:border-box}.landing-inner{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}.landing-note{margin-bottom:0!important;padding-bottom:28px;line-height:1.7}</style>
 </head>
 <body>
 <div id="landing">
@@ -10903,7 +10904,8 @@ document.addEventListener("click",function(e){
        var my=document.querySelector('[data-view="my"],#tabMy');if(my)my.click();
      });
    }
-   bar.classList.toggle('hidden',!isGuest());
+   var land=$('landing');var onLanding=land&&!land.classList.contains('hidden')&&getComputedStyle(land).display!=='none';
+   bar.classList.toggle('hidden',onLanding||!isGuest());
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
  setInterval(ensure,700);
