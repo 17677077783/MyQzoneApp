@@ -377,7 +377,7 @@ input,select,textarea{outline:none}
 .gatebox input:focus,.card label.field input:focus,.gatebox select:focus,.card select:focus{outline:none;border-color:rgba(53,201,171,.65);box-shadow:0 0 0 3px rgba(29,183,154,.14)}
 .toast{z-index:60}
 @media(prefers-reduced-motion:reduce){button:active,.btn:active,.chip:active,.opt:active,nav button:active{transform:none}}
-/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.13.apk，App 内隐藏） */
+/* 首页下载安卓版（指向 /app.apk，保存名 广西单招备考-0.6.14.apk，App 内隐藏） */
 .apkdl{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
 .apkdl:active{transform:scale(.98);filter:brightness(1.12)}
 /* 今日任务直达按钮 */
@@ -3354,7 +3354,7 @@ input,select,textarea{font-size:16px!important}
 #todayTaskCard .task input[type="checkbox"]:checked{background:transparent!important;background-color:transparent!important;border-color:var(--blue,#007aff)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007aff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important;background-size:16px 16px!important;background-position:center!important;background-repeat:no-repeat!important}
 html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{border-color:#0a84ff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a84ff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important}
 </style>
-</head>
+<style id="dzSettingsFoldStyle">#settingsCard .menurow .chev{transition:transform .2s}#settingsCard .menurow[aria-expanded="true"] .chev{transform:rotate(90deg)}#themeEditor .themeseg{margin-top:2px}#cloudEditor .settingbtns{margin-top:2px}</style></head>
 <body>
 <div id="landing">
   <div class="landing-inner">
@@ -3374,7 +3374,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
       <div class="landing-feat"><span class="landing-fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span><b>不用注册也能刷</b></div>
     </div>
     <button class="landing-btn enter" id="landingEnter" type="button">网页版刷题</button>
-    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.13.apk">下载安卓版</a>
+    <a class="landing-btn apk" id="landingApk" href="/app.apk" download="广西单招备考-0.6.14.apk">下载安卓版</a>
     <button class="landing-login" id="landingLogin" type="button">已有账号，登录</button>
     <p class="landing-note" id="landingVersion">当前版本 · 网页版<br>登录后换手机也能恢复刷题、错题和成绩</p>
   </div>
@@ -3452,7 +3452,7 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
         <div id="stageNow"></div>
       </div>
     </div>
-    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.13.apk">下载安卓版</a>
+    <a class="dl apkdl" id="apkBtn" href="/app.apk" download="广西单招备考-0.6.14.apk">下载安卓版</a>
   </div>
   
 
@@ -3795,29 +3795,33 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
         
       </div>
     </div>
-    <div class="settingrow" id="themeCard">
+    <div id="themeWrap">
+      <button type="button" class="menurow" id="themeToggle" aria-expanded="false" aria-controls="themeEditor">
       <span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
-      <span class="qtx"><b>外观 · 夜间模式</b><small>默认跟随系统，选好会记住<span id="themeNow"></span></small></span>
-    </div>
+      <span class="qtx"><b>外观 · 夜间模式</b><small>默认跟随系统，选好会记住<span id="themeNow"></span></small></span><span class="chev">›</span></button>
+      <div id="themeEditor" class="hidden">
     <div class="themeseg" role="group" aria-label="外观模式">
       <button type="button" data-theme-mode="system" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg>跟随系统</button>
       <button type="button" data-theme-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>浅色</button>
       <button type="button" data-theme-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>深色</button>
     </div>
-    <div class="settingrow">
-      <span class="qic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span>
-      <span class="qtx"><b>云端同步与更新</b></span>
+      </div>
     </div>
+    <div id="cloudWrap">
+      <button type="button" class="menurow" id="cloudToggle" aria-expanded="false" aria-controls="cloudEditor">
+      <span class="qic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span>
+      <span class="qtx"><b>云端同步与更新</b></span><span class="chev">›</span></button>
+      <div id="cloudEditor" class="hidden">
     <p class="muted hidden" id="syncStatus"></p><div class="row settingbtns">
       <button class="btn ghost" id="syncRetryBtn" type="button">立即同步</button>
       <button class="btn ghost" id="refreshBankBtn">刷新题库</button>
       <button class="btn ghost" id="checkUpdateBtn">检查更新</button>
     </div>
+      </div>
+    </div>
     <button type="button" class="menurow" id="shareAppBtn"><span class="qic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></span><span class="qtx"><b>分享软件</b></span><span class="chev">›</span></button>
     <textarea id="shareTextBox" class="hidden" readonly rows="4"></textarea>
-    <a class="menurow" id="officialSiteBtn" href="https://danzhao-beikao.pages.dev" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="qtx"><b>访问官网</b></span><span class="chev">›</span></a>
-    <a class="menurow" id="backupSiteBtn" href="https://liaojiazhou.github.io/guangxidanzhaobeikao/danzhao/" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="qtx"><b>访问备用官网</b></span><span class="chev">›</span></a>
-    <a class="menurow" id="backupSite2Btn" href="https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/index.html" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qtx"><b>访问备用官网2</b></span><span class="chev">›</span></a>
+    <a class="menurow" id="officialSiteBtn" href="https://danzhao-beikao.pages.dev" target="_blank" rel="noopener" style="text-decoration:none;box-sizing:border-box"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="qtx"><b>访问官网</b><small>点开看三条线路测速，自己选一条访问</small></span><span class="chev">›</span></a>
     <div id="feedbackWrap">
       <button type="button" class="menurow" id="feedbackToggle" aria-expanded="false"><span class="qic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><span class="qtx"><b>反馈问题</b></span><span class="chev">›</span></button>
       <div id="feedbackEditor" class="subeditor hidden">
@@ -3830,6 +3834,27 @@ html[data-theme="dark"] #todayTaskCard .task input[type="checkbox"]:checked{bord
         <label class="field">内容<textarea id="feedbackContent" maxlength="1000" rows="4" placeholder="请描述遇到的问题"></textarea></label>
         <label class="field">联系方式（选填）<input id="feedbackContact" type="text" maxlength="50" placeholder="请输入微信或 QQ"></label>
         <button class="btn" id="feedbackSubmit" type="button">提交反馈</button>
+      </div>
+    </div>
+    <div id="aboutWrap">
+      <button type="button" class="menurow" id="aboutToggle" aria-expanded="false"><span class="qic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg></span><span class="qtx"><b>关于</b><small>开发者 liaojiazhou · 软件信息</small></span><span class="chev">›</span></button>
+      <div id="aboutEditor" class="subeditor hidden">
+        <div style="display:flex;align-items:center;gap:14px">
+          <img src="data:image/jpeg;base64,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" alt="liaojiazhou 头像" style="width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover;display:block">
+          <div style="min-width:0">
+            <p style="margin:0;font-size:19px;font-weight:800;color:var(--ink)">liaojiazhou</p>
+            <p style="margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5">本软件开发者</p>
+          </div>
+        </div>
+        <p style="margin:14px 0 0;font-size:15px;line-height:1.7;color:var(--ink)">这个软件免费开放，一起刷题冲刺。题目按广西单招大纲出，每天更新。</p>
+        <div style="margin-top:14px;border-top:1px solid var(--line)">
+          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)"><b>软件</b>　广西单招备考 <span id="aboutVersion" style="color:var(--muted)"></span></p>
+          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)"><b>考试</b>　2027年广西单招职业适应性测试</p>
+          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)"><b>科目</b>　信息技术 · 通用技术 · 音乐 · 美术 · 综合实践与劳动</p>
+          <p style="margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)"><b>题库</b>　1200道，每天新增200道，每日一份整卷</p>
+          <p style="margin:0;padding:10px 0;font-size:14.5px;line-height:1.6;color:var(--ink)"><b>官网</b>　danzhao-beikao.pages.dev</p>
+        </div>
+        <p style="margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--muted)">题目为按大纲仿真出题，不是真题。发现题目或软件有问题，在上面「反馈问题」里告诉我，我会尽快修。</p>
       </div>
     </div>
     <p class="note versionline" id="appVersion">当前版本</p>
@@ -5225,7 +5250,7 @@ if($("dQuit"))$("dQuit").addEventListener("click",quitPaper);
 
 
 /* ---------- 云端账号同步 / 刷新题库 / 软件更新（0.5.1） ---------- */
-var APP_VERSION="0.6.13";window.__dzAppVersion=APP_VERSION;
+var APP_VERSION="0.6.14";window.__dzAppVersion=APP_VERSION;
 /* 检查更新多地址轮询（0.5.9）：以前只查 raw 一个地址，它被 CDN/WebView 缓存住时，
    明明已发布新版却误报「已是最新版」。现在 5 个镜像并行查、取版本号最高的那个，
    某个地址缓存旧了也拖不了后腿；pages.dev 不缓存、raw 缓存 5 分钟、jsDelivr 缓存最久。 */
@@ -5926,7 +5951,7 @@ function provisionMirror(username,password,data,createdAt){
     data:bridge.normalize(clone(data||(existing&&existing.data)||emptyData()))};
   bridge.saveAccounts();
 }
-/* 首次开通云端时找本地旧数据：同名账号优先；只有一个旧账号时整体迁移（含中文名旧账号） */
+/* 首次开通云端时找本地旧数据：只认同名账号，绝不认领其他账号（账号隔离） */
 function adoptSource(username,allowAdopt){
   var acc=bridge.accounts();
   var same=acc.users[username];
@@ -5934,16 +5959,10 @@ function adoptSource(username,allowAdopt){
     lbDays:(lb.users[username]&&lb.users[username].days)||{},
     papersDone:doneData[username]||{}};
   if(allowAdopt){
+    /* 账号隔离：绝不把其他账号（哪怕只有一个旧账号、或是 lastUser）的数据
+       认领给新登录/注册的账号——这正是换账号后显示旧账号数据的串号根源之一。
+       只允许同名账号（上面已返回）和无任何命名账号时的无主旧版数据。 */
     var names=Object.keys(acc.users||{}).filter(function(n){return n!==GUEST_USER;});
-    var cloudUsers=load(CLOUD_USERS_KEY,[]);
-    var adoptName=(acc.lastUser&&acc.lastUser!==GUEST_USER&&acc.users[acc.lastUser])?acc.lastUser:(names.length===1?names[0]:null);
-    if(adoptName&&cloudUsers.indexOf(adoptName)!==-1)adoptName=null;
-    if(adoptName){
-      var old=adoptName,u=acc.users[old];
-      return{sourceName:old,data:u.data,createdAt:u.createdAt,
-        lbDays:(lb.users[old]&&lb.users[old].days)||{},
-        papersDone:doneData[old]||{}};
-    }
     if(!names.length&&bridge.legacy){
       var legacy=bridge.legacy();
       if(legacy&&(Object.keys(legacy.stats||{}).length||Object.keys(legacy.checks||{}).length
@@ -6765,8 +6784,10 @@ function applyAvatarChange(avatar){
 function toggleEditor(editorId,btnId){
   var ed=$(editorId);if(!ed)return;
   var open=ed.classList.contains("hidden");
-  ["avatarEditor","displayNameEditor","secEditor","feedbackEditor"].forEach(function(id){
+  var editorBtns={avatarEditor:"myAvatar",displayNameEditor:"displayNameToggle",secEditor:"secToggle",themeEditor:"themeToggle",cloudEditor:"cloudToggle",feedbackEditor:"feedbackToggle",aboutEditor:"aboutToggle"};
+  Object.keys(editorBtns).forEach(function(id){
     var e=$(id);if(e&&id!==editorId)e.classList.add("hidden");
+    var b=$(editorBtns[id]);if(b&&id!==editorId)b.setAttribute("aria-expanded","false");
   });
   ed.classList.toggle("hidden",!open);
   var btn=$(btnId);if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
@@ -6787,8 +6808,19 @@ if($("displayNameToggle"))$("displayNameToggle").addEventListener("click",functi
 if($("secToggle"))$("secToggle").addEventListener("click",function(){
   toggleEditor("secEditor","secToggle");
 });
+if($("themeToggle"))$("themeToggle").addEventListener("click",function(){
+  toggleEditor("themeEditor","themeToggle");
+});
+if($("cloudToggle"))$("cloudToggle").addEventListener("click",function(){
+  toggleEditor("cloudEditor","cloudToggle");
+});
 if($("feedbackToggle"))$("feedbackToggle").addEventListener("click",function(){
   toggleEditor("feedbackEditor","feedbackToggle");
+});
+if($("aboutToggle"))$("aboutToggle").addEventListener("click",function(){
+  toggleEditor("aboutEditor","aboutToggle");
+  var av=$("aboutVersion");
+  if(av&&typeof APP_VERSION!=="undefined")av.textContent="v"+APP_VERSION;
 });
 if($("displayNameSave"))$("displayNameSave").addEventListener("click",function(){
   var account=currentUser()||(bridge&&bridge.current()!=="__guest__"?bridge.current():null);
@@ -6898,20 +6930,8 @@ function planAccount(){
 function currentPlan(){
   var account=planAccount(),own=storedPlan(account);
   if(own.plan||own.deleted||account===GUEST_USER)return own.plan;
-  /* 计划可能存在旧账号/游客名下（账号合并、掉游客时制定等）：
-     当前账号没有计划时，把本机最新的一份计划认领回来，不再显示“没有计划” */
-  var map=load("danzhao_plan_v1",{}),best=null,bestTs=0;
-  Object.keys(map||{}).forEach(function(name){
-    if(name===account)return;
-    var r=map[name];
-    if(r&&typeof r==="object"&&cleanPlan(r.plan)&&(r.ts||0)>=bestTs){
-      best=cleanPlan(r.plan);bestTs=r.ts||0;
-    }
-  });
-  if(best){
-    setPlanLocal(account,best,Math.max(bestTs,own.ts||0)||Date.now());
-    return best;
-  }
+  /* 账号隔离：当前账号没计划就显示没计划，绝不认领其他账号/游客名下的计划。
+     游客计划在登录时由 enterCloudUser 按游客合并规则处理。 */
   return null;
 }
 function subjById(id){
@@ -8472,8 +8492,7 @@ async function gate(){
  try{if(localStorage.getItem("danzhao_intentional_logout_v1")){isOwner=false;var _m=document.getElementById("menuStats");if(_m)_m.style.display="none";return false;}}catch(e){}
  var u="";try{u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||(typeof currentUser==="function"&&currentUser())||"";if(u==="__guest__")u="";
   if(!u){var _c=JSON.parse(localStorage.getItem("danzhao_cloud_v1")||"null");if(_c&&_c.username)u=_c.username;}
-  if(!u){var _a=JSON.parse(localStorage.getItem("danzhao_accounts_v1")||"null")||{};var _us=Object.keys(_a.users||{}).filter(function(n){return n!=="__guest__";});
-   u=(_a.lastUser&&_a.lastUser!=="__guest__"&&_a.users[_a.lastUser])?_a.lastUser:(_us.length===1?_us[0]:"");}
+  /* 账号隔离：统计权限只认当前登录/当前账号，不认 lastUser/唯一账号兜底 */
  }catch(e){}
  isOwner=!!u&&(await sha(String(u)))===OWNER_HASH;
  var m=document.getElementById("menuStats");if(m)m.style.display=isOwner?"":"none";
@@ -8800,8 +8819,7 @@ function ownerAccount(){
  try{if(localStorage.getItem("danzhao_intentional_logout_v1"))return "";}catch(e){}
  var s=sess();if(s&&s.username)return s.username;
  try{var u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||"";if(u&&u!=="__guest__")return u;}catch(e){}
- try{var a=JSON.parse(localStorage.getItem("danzhao_accounts_v1")||"null")||{},us=Object.keys(a.users||{}).filter(function(n){return n!=="__guest__";});
-  return (a.lastUser&&a.lastUser!=="__guest__"&&a.users[a.lastUser])?a.lastUser:(us.length===1?us[0]:"");}catch(e){return "";}
+ return ""; /* 账号隔离：同上，不拿其他账号冒充当前账号 */
 }
 function ownCardHtml(){
  var info=null;try{info=JSON.parse(localStorage.getItem(IPINFO_KEY)||"null");}catch(e){}
@@ -9006,17 +9024,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
  function dataScore(d){if(!d)return 0;var n=0,st=d.stats||{};
   Object.keys(st).forEach(function(k){n+=(st[k]&&st[k].seen)||0;});
   return n+Object.keys(d.checks||{}).length*10+((d.exams||[]).length)*20+((d.history||[]).length);}
- function localCandidate(){
-  var acc=parse('danzhao_accounts_v1')||{},plans=parse('danzhao_plan_v1')||{};
-  var names=Object.keys(acc.users||{}).filter(function(n){return n!=='__guest__';});
-  if(!names.length)return '';
-  names.sort(function(a,b){
-   var sa=dataScore(acc.users[a]&&acc.users[a].data)+((plans[a]&&plans[a].plan)?1000:0)+(a===acc.lastUser?1:0);
-   var sb=dataScore(acc.users[b]&&acc.users[b].data)+((plans[b]&&plans[b].plan)?1000:0)+(b===acc.lastUser?1:0);
-   return sb-sa;});
-  var top=names[0];
-  return (dataScore(acc.users[top]&&acc.users[top].data)>0||(plans[top]&&plans[top].plan))?top:'';
- }
+ function localCandidate(){return '';} /* 账号隔离：不再按数据多少挑账号自动登入 */
  function healSync(){
   if(healed)return;
   var sess=cloudSess(),b=bridge();
@@ -9027,7 +9035,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   if(cur&&cur!=='__guest__'&&!sess){healed=true;try{localStorage.setItem('danzhao_plan_recovery_v0610b','1')}catch(e){}return;}
   if(cur&&cur!=='__guest__')return;
   /* 掉到游客但本机/云端账号还在：自动切回，进度、计划、统计入口一起回来 */
-  var target=sess?sess.username:localCandidate();
+  var target=sess?sess.username:''; /* 账号隔离：没登录就停在游客，绝不自动进本机数据最多的账号 */
   if(!target)return;
   if(!sess){
    try{
@@ -9104,7 +9112,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   var sess=cloudSess(),accounts=parse('danzhao_accounts_v1')||{};
   var b=bridge(),cur=b?b.current():null;
   var _logout=false;try{_logout=!!localStorage.getItem('danzhao_intentional_logout_v1');}catch(e){}
-  var account=sess?sess.username:((cur&&cur!=='__guest__')?cur:(_logout?'':localCandidate()));
+  var account=sess?sess.username:((cur&&cur!=='__guest__')?cur:''); /* 账号隔离：游客时不拿其他账号数据兜底渲染 */
   seedOwnerPlan(account);
   /* 已登录（有云端 session 或本机非游客账号）时兜底对齐按钮：
      隐藏登录/注册、显示退出，防止任何脚本把界面刷回游客后无人纠正。 */
@@ -9152,271 +9160,20 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   if(subj&&!subj.children.length)
    subj.innerHTML='<div class="subjrow"><span>各科进度</span><span class="r">开始刷题后显示</span></div>';
   ['landingApk','apkBtn'].forEach(function(id){
-   var a=$(id);if(a)a.setAttribute('download','广西单招备考-'+(window.__dzAppVersion||'0.6.13')+'.apk')});
+   var a=$(id);if(a)a.setAttribute('download','广西单招备考-'+(window.__dzAppVersion||'0.6.14')+'.apk')});
  }
  fix();setInterval(fix,800);
 })();
 </script>
 <script>
-/* 0.6.10 数据恢复（进度/错题本/历史没了）：
-   根因多为数据还在本机、但分散在游客/旧账号/当前账号名下，或当前账号是空包，
-   界面按空账号渲染就像全没了。本脚本把本机所有账号+游客+旧版数据
-   用云端同款 mergePackages 合并进当前登录账号（只增不减），合并前留备份，
-   合并后触发云同步把恢复的数据传回云端。每个账号只自动恢复一次。 */
-(function(){
- function parse(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
- function score(d){
-  if(!d)return 0;var n=0,st=d.stats||{};
-  Object.keys(st).forEach(function(k){var r=st[k]||{};n+=(r.seen||0)+(r.inWrong?5:0);});
-  return n+Object.keys(d.checks||{}).length*10+((d.exams||[]).length)*20+((d.history||[]).length)*2;
- }
- function targetAccount(acc){
-  var sess=parse('danzhao_cloud_v1');
-  if(sess&&sess.username)return sess.username;
-  var b=window.__dzBridge,cur=b&&b.current?b.current():null;
-  if(cur&&cur!=='__guest__')return cur;
-  var names=Object.keys((acc&&acc.users)||{}).filter(function(n){return n!=='__guest__';});
-  if(!names.length)return '';
-  names.sort(function(a,b2){
-   return score(acc.users[b2]&&acc.users[b2].data)-score(acc.users[a]&&acc.users[a].data);});
-  return score(acc.users[names[0]]&&acc.users[names[0]].data)>0?names[0]:'';
- }
- var done=false;
- function recover(){
-  if(done)return;
-  var b=window.__dzBridge,cloud=window.__dzCloud;
-  if(!b||!cloud||!cloud.mergePackages)return;
-  var acc=parse('danzhao_accounts_v1')||{users:{}};
-  var target=targetAccount(acc);
-  if(!target)return;
-  var flag='danzhao_data_recovery_v0610c_'+target;
-  try{if(localStorage.getItem(flag)){done=true;return;}}catch(e){}
-  var lb=parse('danzhao_lb_v1')||{users:{},snap:{}};
-  var doneMap=parse('danzhao_papers_done_v1')||{};
-  var plans=parse('danzhao_plan_v1')||{};
-  var names=Object.keys(acc.users||{});
-  var sources=names.filter(function(n){
-   return score(acc.users[n]&&acc.users[n].data)>0
-     ||(lb.users&&lb.users[n]&&Object.keys(lb.users[n].days||{}).length)
-     ||Object.keys(doneMap[n]||{}).length
-     ||(plans[n]&&plans[n].plan);
-  });
-  var legacy=null;
-  try{legacy=b.legacy?b.legacy():null;}catch(e){}
-  if(!sources.length&&!(legacy&&score(legacy)>0)){
-   /* 本机确实没数据：不标记，等云端拉回/登录后再试 */
-   return;
-  }
-  /* 合并前备份原始本机数据，可回滚 */
-  try{
-   if(!localStorage.getItem('danzhao_recovery_backup_v0610c')){
-    localStorage.setItem('danzhao_recovery_backup_v0610c',JSON.stringify({
-     at:Date.now(),accounts:acc,lb:lb,done:doneMap,plans:plans}));
-   }
-  }catch(e){}
-  var merged=null;
-  function addPkg(pkg){
-   merged=merged?cloud.mergePackages(merged,pkg):cloud.mergePackages(pkg,pkg);
-  }
-  sources.forEach(function(n){
-   var u=acc.users[n]||{},pl=plans[n]||{};
-   addPkg({createdAt:u.createdAt||null,accountData:u.data||{},
-    lbDays:(lb.users&&lb.users[n]&&lb.users[n].days)||{},
-    papersDone:doneMap[n]||{},
-    plan:pl.plan||null,planAt:pl.ts||0,planDeleted:!!pl.deleted&&!pl.plan});
-  });
-  if(legacy&&score(legacy)>0)
-   addPkg({createdAt:null,accountData:legacy,lbDays:{},papersDone:{}});
-  if(!merged||score(merged.accountData)<=0)return;
-  /* 目标账号镜像不存在时先建（有云端登录但本机镜像丢了） */
-  var live=b.accounts();
-  if(!live.users)live.users={};
-  if(!live.users[target]){
-   var salt=b.salt();
-   live.users[target]={salt:salt,hash:b.hash(salt,'local-'+Date.now()),
-    createdAt:merged.createdAt||Date.now(),data:b.normalize(b.empty())};
-   b.saveAccounts();
-  }
-  var before=score(live.users[target]&&live.users[target].data);
-  /* 当前不在目标账号时先切过去，再套用合并数据并刷新全部页面 */
-  try{if(b.current()!==target)b.enter(target);}catch(e){}
-  try{b.applyData(target,JSON.parse(JSON.stringify(merged.accountData)));}catch(e){}
-  /* 排行榜天数/每日试卷完成记录/计划一并认领到目标账号 */
-  try{
-   if(!lb.users)lb.users={};if(!lb.snap)lb.snap={};
-   lb.users[target]={days:merged.lbDays||{}};
-   localStorage.setItem('danzhao_lb_v1',JSON.stringify(lb));
-   doneMap[target]=merged.papersDone||{};
-   localStorage.setItem('danzhao_papers_done_v1',JSON.stringify(doneMap));
-   if(merged.plan&&!(plans[target]&&plans[target].plan)){
-    plans[target]={plan:merged.plan,ts:merged.planAt||Date.now(),deleted:false};
-    localStorage.setItem('danzhao_plan_v1',JSON.stringify(plans));
-   }
-  }catch(e){}
-  try{if(b.refresh)b.refresh();}catch(e){}
-  done=true;
-  try{localStorage.setItem(flag,'1');}catch(e){}
-  var after=score(merged.accountData);
-  if(after>before){
-   var t=document.getElementById('toast');
-   if(t){t.textContent='进度、错题和历史已恢复，正在同步到云端';t.classList.add('show');
-    setTimeout(function(){t.classList.remove('show');},3200);}
-  }
-  /* 恢复的数据传回云端；没登录时先存本机，登录后自动同步 */
-  var sess=parse('danzhao_cloud_v1');
-  if(sess&&sess.username===target&&cloud.syncNow)
-   setTimeout(function(){try{cloud.syncNow(false);}catch(e){}},800);
- }
- setTimeout(recover,300);
- setTimeout(recover,1500);
- setTimeout(recover,4000);
- setTimeout(recover,9000);
-})();
+/* 账号隔离修复（0.6.14）：旧版两段“数据恢复”脚本会把本机所有账号+游客+旧版
+   数据合并进当前登录账号，导致登录新账号却显示旧账号的进度/错题/成绩，已整段移除。
+   现在每个账号只用自己名下的数据 + 自己云端拉回的数据；游客数据只在登录那一刻
+   按原有规则合并一次。已合并进新账号的旧数据无法自动拆分，不在此自动删除。 */
+(function(){try{localStorage.setItem('danzhao_account_isolation_v0614','1');}catch(e){}})();
 </script>
 
-<script>
-/* 0.6.10d 数据恢复强修复：之前恢复只跑一次，标记被旧预览版消耗/套用失败后就再也不恢复；
-   且当前账号与云端登录不一致时 syncNow 直接拒绝，云端数据永远拉不回来。
-   本脚本每次打开都幂等执行：有云端登录就强制切回该账号、扫描本机全部存储
-   （所有账号/游客/旧版/恢复备份/未知旧键）合并进度错题历史、验证套用成功、
-   再强制 syncNow 拉云端合并。只增不减，可重复跑。 */
-(function(){
- function parse(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
- function score(d){if(!d||typeof d!=='object')return 0;var n=0,st=d.stats||{};
-  Object.keys(st).forEach(function(k){var r=st[k]||{};n+=(r.seen||0)+(r.inWrong?5:0);});
-  return n+Object.keys(d.checks||{}).length*10+((d.exams||[]).length)*20+((d.history||[]).length)*2;}
- function isData(d){return d&&typeof d==='object'&&!Array.isArray(d)
-   &&(d.stats||d.checks||d.exams||d.history)&&score(d)>0;}
- var runs=0,lastScore=-1;
- function collect(){
-  var pkgs=[],seen={};
-  function addData(d,extra){
-   if(!isData(d))return;
-   var key=JSON.stringify(d).length+':'+score(d)+':'+Object.keys(d.stats||{}).join(',');
-   if(seen[key])return;seen[key]=1;
-   var pkg={createdAt:null,accountData:d,lbDays:{},papersDone:{}};
-   if(extra){pkg.lbDays=extra.lbDays||{};pkg.papersDone=extra.papersDone||{};
-     pkg.plan=extra.plan||null;pkg.planAt=extra.planAt||0;pkg.createdAt=extra.createdAt||null;}
-   pkgs.push(pkg);
-  }
-  var lb=parse('danzhao_lb_v1')||{users:{}};
-  var doneMap=parse('danzhao_papers_done_v1')||{};
-  var plans=parse('danzhao_plan_v1')||{};
-  function addAccounts(acc){
-   if(!acc||!acc.users)return;
-   Object.keys(acc.users).forEach(function(n){
-    var u=acc.users[n]||{},pl=plans[n]||{};
-    addData(u.data,{createdAt:u.createdAt||null,
-      lbDays:(lb.users&&lb.users[n]&&lb.users[n].days)||{},
-      papersDone:doneMap[n]||{},plan:pl.plan||null,planAt:pl.ts||0});
-   });
-  }
-  addAccounts(parse('danzhao_accounts_v1'));
-  var bak=parse('danzhao_recovery_backup_v0610c');
-  if(bak)addAccounts(bak.accounts);
-  /* 扫描全部本机键，旧版本可能把数据存在别的键名下 */
-  try{
-   for(var i=0;i<localStorage.length;i++){
-    var k=localStorage.key(i);if(!k)continue;
-    if(k.indexOf('danzhao_cloud')===0||k.indexOf('danzhao_recovery_backup')===0)continue;
-    var v=parse(k);if(!v||typeof v!=='object')continue;
-    if(v.users)addAccounts(v);
-    else if(v.accountData)addData(v.accountData,{lbDays:v.lbDays,papersDone:v.papersDone,plan:v.plan,planAt:v.planAt,createdAt:v.createdAt});
-    else addData(v);
-   }
-  }catch(e){}
-  var b=window.__dzBridge;
-  try{if(b&&b.legacy)addData(b.legacy());}catch(e){}
-  return pkgs;
- }
- function run(){
-  runs++;
-  var b=window.__dzBridge,cloud=window.__dzCloud;
-  if(!b||!cloud||!cloud.mergePackages)return;
-  var sess=parse('danzhao_cloud_v1');
-  var acc=parse('danzhao_accounts_v1')||{users:{}};
-  var target='';
-  if(sess&&sess.username)target=sess.username;
-  else{
-   var cur=b.current?b.current():null;
-   if(cur&&cur!=='__guest__')target=cur;
-   else{
-    /* 没登录：选本机数据最多的账号显示，避免停在游客空页面；
-       但用户刚主动退出时不强行登回，只提示登录恢复云端 */
-    var out=false;try{out=!!localStorage.getItem('danzhao_intentional_logout_v1');}catch(e){}
-    if(out){
-     if(runs===3){var t=document.getElementById('toast');
-      if(t){t.textContent='已退出登录，登录账号后进度、错题和历史会从云端恢复';
-       t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3600);}}
-     return;
-    }
-    var names=Object.keys(acc.users||{}).filter(function(n){return n!=='__guest__';});
-    names.sort(function(x,y){return score(acc.users[y]&&acc.users[y].data)-score(acc.users[x]&&acc.users[x].data);});
-    if(names.length&&score(acc.users[names[0]]&&acc.users[names[0]].data)>0)target=names[0];
-   }
-  }
-  if(!target)return;
-  /* 确保目标账号镜像存在并切过去（syncNow 要求当前账号=登录账号） */
-  var live=b.accounts();if(!live.users)live.users={};
-  if(!live.users[target]){
-   if(!sess)return;
-   var salt=b.salt();
-   live.users[target]={salt:salt,hash:b.hash(salt,'local-'+Date.now()),
-    createdAt:Date.now(),data:b.normalize(b.empty())};
-   b.saveAccounts();
-  }
-  if(b.current()!==target){try{b.enter(target);}catch(e){}}
-  /* 合并本机全部数据（幂等，只增不减） */
-  var pkgs=collect(),merged=null;
-  pkgs.forEach(function(pkg){
-   merged=merged?cloud.mergePackages(merged,pkg):cloud.mergePackages(pkg,pkg);});
-  var before=score(live.users[target]&&live.users[target].data);
-  if(merged&&score(merged.accountData)>before){
-   var applied=false;
-   try{b.applyData(target,JSON.parse(JSON.stringify(merged.accountData)));}catch(e){}
-   var nowAcc=parse('danzhao_accounts_v1')||{users:{}};
-   if(score(nowAcc.users[target]&&nowAcc.users[target].data)>=score(merged.accountData))applied=true;
-   if(!applied){
-    /* applyData 静默失败时直接写镜像并刷新 */
-    var live2=b.accounts();
-    if(live2.users&&live2.users[target]){
-     live2.users[target].data=JSON.parse(JSON.stringify(merged.accountData));
-     try{b.saveAccounts();}catch(e){}
-     try{if(b.current()!==target)b.enter(target);else if(b.refresh)b.refresh();}catch(e){}
-    }
-   }
-   /* 计划/排行榜天数/试卷记录认领 */
-   try{
-    var plans=parse('danzhao_plan_v1')||{};
-    if(merged.plan&&!(plans[target]&&plans[target].plan)){
-     plans[target]={plan:merged.plan,ts:merged.planAt||Date.now(),deleted:false};
-     localStorage.setItem('danzhao_plan_v1',JSON.stringify(plans));}
-    var lb=parse('danzhao_lb_v1')||{users:{},snap:{}};
-    if(merged.lbDays&&Object.keys(merged.lbDays).length
-       &&!(lb.users[target]&&Object.keys(lb.users[target].days||{}).length)){
-     lb.users[target]={days:merged.lbDays};
-     localStorage.setItem('danzhao_lb_v1',JSON.stringify(lb));}
-   }catch(e){}
-   try{if(b.refresh)b.refresh();}catch(e){}
-   var t2=document.getElementById('toast');
-   if(t2){t2.textContent='进度、错题和历史已恢复，正在同步云端';
-    t2.classList.add('show');setTimeout(function(){t2.classList.remove('show');},3200);}
-  }
-  /* 强制拉云端：当前账号已对齐，syncNow 不会再被拒绝 */
-  if(sess&&sess.username===target&&cloud.syncNow&&b.current()===target){
-   var curScore=score((parse('danzhao_accounts_v1')||{users:{}}).users[target]
-     &&(parse('danzhao_accounts_v1')||{users:{}}).users[target].data);
-   if(runs<=4||curScore!==lastScore){
-    lastScore=curScore;
-    setTimeout(function(){try{cloud.syncNow(false);}catch(e){}},300);
-   }
-  }
- }
- [200,800,2000,5000,10000].forEach(function(ms){setTimeout(run,ms);});
- document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(run,400);});
- window.addEventListener('online',function(){setTimeout(run,400);});
-})();
-</script>
+<!-- 账号隔离：第二段全账号合并恢复脚本已移除 -->
 <script>
 /* 全面排查修复：缺失元素、底部玻璃兜底、输入框防放大、平板尺寸 */
 (function(){
@@ -9547,8 +9304,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
    var last='';try{last=localStorage.getItem('danzhao_last_account_v1')||''}catch(e){}
    if(last&&last!=='__guest__'&&users[last])return last;
    if(acc.lastUser&&acc.lastUser!=='__guest__'&&users[acc.lastUser])return acc.lastUser;
-   var names=Object.keys(users).filter(function(n){return n!=='__guest__';});
-   return names.length===1?names[0]:'';
+   /* 账号隔离：只恢复上次明确登录的账号，不因本机只有一个账号就自动登入它 */
+   return '';
  }
  function tick(){
    var sess=restoreSession();
@@ -9612,8 +9369,7 @@ async function isOwner(){
  try{if(localStorage.getItem("danzhao_intentional_logout_v1"))return false;}catch(e){}
  var sess=parse("danzhao_cloud_v1")||{},u=sess.username||"";
  if(!u){try{u=(window.__dzBridge&&window.__dzBridge.current&&window.__dzBridge.current())||"";if(u==="__guest__")u="";}catch(e){}}
- if(!u){var a=parse("danzhao_accounts_v1")||{},us=Object.keys(a.users||{}).filter(function(n){return n!=="__guest__";});
-  u=(a.lastUser&&a.lastUser!=="__guest__"&&a.users[a.lastUser])?a.lastUser:(us.length===1?us[0]:"");}
+ /* 账号隔离：统计权限只认当前登录/当前账号 */
  if(!u||!window.__dzSha256)return false;
  try{return (await window.__dzSha256(String(u)))===OWNER_HASH}catch(e){return false}
 }
@@ -9894,6 +9650,85 @@ document.addEventListener("click",function(e){
    if(tb){window.__dzIgnoreTabUntil=Date.now()+1000;tb.click();return;}
  }
  window.scrollTo(0,0);
+});
+})();
+</script>
+<script id="dzOfficialSiteV2">
+(function(){
+if(window.__dzOfficialSiteV2)return;window.__dzOfficialSiteV2=true;
+var LINES=[
+ {name:"线路1 · 官网",host:"danzhao-beikao.pages.dev",url:"https://danzhao-beikao.pages.dev/",probe:"https://danzhao-beikao.pages.dev/version.json"},
+ {name:"线路2 · 备用官网",host:"liaojiazhou.github.io",url:"https://liaojiazhou.github.io/guangxidanzhaobeikao/danzhao/",probe:"https://liaojiazhou.github.io/guangxidanzhaobeikao/danzhao/version.json"},
+ {name:"线路3 · 备用官网2",host:"htmlpreview.github.io",url:"https://htmlpreview.github.io/?https://raw.githubusercontent.com/liaojiazhou/guangxidanzhaobeikao/main/danzhao/index.html",probe:"https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@main/danzhao/version.json"}
+];
+var panel=null,rows=[],testing=false;
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function saved(){try{return localStorage.getItem("dzOfficialLine")||"";}catch(e){return "";}}
+function build(btn){
+ panel=document.createElement("div");panel.id="officialSitePanel";
+ panel.style.cssText="margin:4px 8px 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2,var(--card));color:var(--ink)";
+ var h='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">官网三条线路</b><button type="button" id="officialRetest" style="border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:34px;font-size:13px">重新测速</button></div>'
+ +'<p style="margin:6px 0 10px;font-size:12.5px;line-height:1.6;color:var(--muted)">延迟越小越快，点「访问」走那条线路；选过的会记住。</p>';
+ LINES.forEach(function(l,i){
+  h+='<div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line)">'
+  +'<div style="flex:1;min-width:0"><b style="font-size:15px">'+esc(l.name)+'</b><span class="dz-line-badge" style="display:none;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#1e7d46;border-radius:6px;padding:1px 6px">最快</span><span class="dz-line-saved" style="display:none;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#007aff;border-radius:6px;padding:1px 6px">上次选的</span>'
+  +'<small style="display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(l.host)+'</small></div>'
+  +'<div class="dz-line-ms" style="flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);min-width:64px">待测速</div>'
+  +'<button type="button" class="dz-line-go" data-i="'+i+'" style="flex:none;border:0;border-radius:10px;background:#007aff;color:#fff;font-weight:700;padding:9px 14px;min-height:40px;font-size:14px">访问</button></div>';
+ });
+ panel.innerHTML=h;
+ btn.parentNode.insertBefore(panel,btn.nextSibling);
+ rows=[].slice.call(panel.querySelectorAll(".dz-line-ms"));
+ panel.querySelector("#officialRetest").addEventListener("click",function(){test();});
+ [].forEach.call(panel.querySelectorAll(".dz-line-go"),function(b){
+  b.addEventListener("click",function(){
+   var i=+b.getAttribute("data-i");
+   try{localStorage.setItem("dzOfficialLine",String(i));}catch(e){}
+   markSaved();
+   window.location.href=LINES[i].url;
+  });
+ });
+ markSaved();
+}
+function markSaved(){
+ if(!panel)return;var sv=saved();
+ [].forEach.call(panel.querySelectorAll(".dz-line-saved"),function(el,i){el.style.display=(String(i)===sv)?"inline-block":"none";});
+}
+function probe(u){
+ return new Promise(function(resolve){
+  var t0=(window.performance&&performance.now)?performance.now():Date.now(),done=false;
+  var timer=setTimeout(function(){if(!done){done=true;resolve(null);}},6000);
+  function fin(ok){if(done)return;done=true;clearTimeout(timer);var t1=(window.performance&&performance.now)?performance.now():Date.now();resolve(ok?Math.max(1,Math.round(t1-t0)):null);}
+  try{fetch(u+"?_dz="+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){fin(true);},function(){fin(false);});}
+  catch(e){fin(false);}
+ });
+}
+function test(){
+ if(testing||!panel)return;testing=true;
+ var badges=panel.querySelectorAll(".dz-line-badge");
+ rows.forEach(function(r,i){r.textContent="测速中…";r.style.color="var(--muted)";badges[i].style.display="none";});
+ var results=[undefined,undefined,undefined],left=LINES.length;
+ LINES.forEach(function(l,i){
+  probe(l.probe).then(function(ms){
+   results[i]=ms;
+   if(ms==null){rows[i].textContent="连不上";rows[i].style.color="#c0392b";}
+   else{rows[i].textContent=ms+" ms";rows[i].style.color=ms<400?"#1e7d46":(ms<1200?"#b7791f":"#c0392b");}
+   if(--left===0){
+    testing=false;
+    var best=-1,bv=1e18;
+    results.forEach(function(v,j){if(v!=null&&v<bv){bv=v;best=j;}});
+    if(best>=0)badges[best].style.display="inline-block";
+   }
+  });
+ });
+}
+document.addEventListener("click",function(e){
+ var a=e.target&&e.target.closest?e.target.closest("#officialSiteBtn"):null;
+ if(!a)return;
+ e.preventDefault();
+ if(!panel){build(a);test();panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+ if(panel.style.display==="none"){panel.style.display="";markSaved();test();}
+ else panel.style.display="none";
 });
 })();
 </script>
