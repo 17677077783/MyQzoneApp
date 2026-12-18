@@ -127,6 +127,19 @@ async function gradeOneBailu(keys, item, model) {
 }
 
 async function gradeItem(keys, item, requested, model = MODEL.bailu) {
+  if (requested === "zhipu") {
+    // 智谱走服务器旧密钥（Pages 环境变量），不直连、不进软件。
+    if (!keys.zhipu) throw new Error("zhipu: key not set");
+    const { subs, prompt, sketches } = buildPrompt(item);
+    const out = await callGLM(keys.zhipu, prompt, sketches);
+    const arr = Array.isArray(out?.subs) ? out.subs : [];
+    if (arr.length !== subs.length) throw new Error("subs mismatch");
+    const graded = subs.map((x, i) => ({
+      score: clamp(arr[i]?.score, Number(x.points) || 0),
+      comment: clean(arr[i]?.comment, 160),
+    }));
+    return { score: graded.reduce((a, x) => a + x.score, 0), subs: graded, provider: "zhipu", model: MODEL.zhipu, fallback: false };
+  }
   if (!keys.bailu) throw new Error("bailu: key not set");
   const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
   if (!subs.length) throw new Error("no subs");
@@ -170,11 +183,11 @@ export async function onRequest(context) {
   const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim() };
   try {
     const body = await request.json();
-    const requested = "bailu";
+    const requested = body?.provider === "zhipu" ? "zhipu" : "bailu";
     const bailuModel = pickBailuModel(body?.model);
     if (body?.ping) {
-      const provider = "bailu";
-      return json({ ok: true, pong: true, provider, model: bailuModel, configured: !!keys[provider], via: "cloudflare" });
+      const provider = requested;
+      return json({ ok: true, pong: true, provider, model: provider === "zhipu" ? MODEL.zhipu : bailuModel, configured: !!keys[provider], via: "cloudflare" });
     }
     if (!keys.zhipu && !keys.bailu) return json({ error: "no api key set" }, 500);
     const items = Array.isArray(body?.items) ? body.items.slice(0, 8) : [];
@@ -191,7 +204,7 @@ export async function onRequest(context) {
     const providers = [...new Set(grades.map((g) => g.provider))];
     const provider = providers.length === 1 ? providers[0] : grades[0].provider;
     return json({
-      grades, provider, model: bailuModel,
+      grades, provider, model: requested === "zhipu" ? MODEL.zhipu : bailuModel,
       fallback: grades.some((g) => g.fallback) || providers.length > 1,
       via: "cloudflare",
     });
