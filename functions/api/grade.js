@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: /api/grade AI打分近线路
 // 客户端 -> Cloudflare边缘 -> 智谱(国内)，不再绕新加坡Supabase。
-// 密钥只放Pages环境变量 ZHIPU_API_KEY / BAILU_API_KEY，不进仓库不进软件。
+// 密钥只放Pages环境变量 ZHIPU_API_KEY / BAILU_API_KEY / ARK_API_KEY，不进仓库不进软件
 // 契约与Supabase grade-answer一致：{ping,provider} / {provider,items:[...]}
 // 返回 {grades,provider,model,fallback}。没配密钥时ping configured:false，客户端自动走旧线路。
 const CORS = {
