@@ -104,9 +104,7 @@ async function callBailu(key, prompt, sketches) {
 
 async function gradeItem(keys, item, requested) {
   const { subs, prompt, sketches } = buildPrompt(item);
-  const order = requested === "bailu" ? ["bailu", "zhipu"]
-    : requested === "zhipu" ? ["zhipu", "bailu"]
-    : sketches.length ? ["bailu", "zhipu"] : ["zhipu", "bailu"];
+  const order = ["bailu"];
   const errs = [];
   for (const provider of order) {
     if (!keys[provider]) { errs.push(`${provider}: key not set`); continue; }
@@ -137,9 +135,9 @@ export async function onRequest(context) {
   const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim() };
   try {
     const body = await request.json();
-    const requested = body?.provider === "bailu" ? "bailu" : body?.provider === "zhipu" ? "zhipu" : "";
+    const requested = "bailu";
     if (body?.ping) {
-      const provider = requested || "zhipu";
+      const provider = "bailu";
       return json({ ok: true, pong: true, provider, model: MODEL[provider], configured: !!keys[provider], via: "cloudflare" });
     }
     if (!keys.zhipu && !keys.bailu) return json({ error: "no api key set" }, 500);
