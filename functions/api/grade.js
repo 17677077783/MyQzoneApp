@@ -12,6 +12,11 @@ const CORS = {
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
 const MODEL = { zhipu: "glm-4.7-flash", bailu: "bailu-auto" };
+// 白鹿可选模型（测速/切换用）：请求带 model 时只认白名单，默认 bailu-auto。
+// 候选：bailu-2.7-free（旧版免费，通常更快）、bailu-2.8 / bailu-2.8-free（旗舰，较慢）、
+// bailu-2.8-lite（轻量，曾有上游 temporarily unavailable，需实测再启用）。
+const BAILU_MODELS = ["bailu-auto", "bailu-2.7-free", "bailu-2.8", "bailu-2.8-free", "bailu-2.8-lite", "bailu-2.8-nvfp8"];
+const pickBailuModel = (m) => BAILU_MODELS.includes(m) ? m : MODEL.bailu;
 
 const clean = (v, max) =>
   String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -41,12 +46,12 @@ function buildPrompt(item) {
   const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
   if (!subs.length) throw new Error("no subs");
   const lines = subs.map((s, i) =>
-    `${i + 1}.(${Number(s.points) || 0}分)${clean(s.q, 400)}\n参考:${clean(s.reference, 600)}\n得分点:${(Array.isArray(s.rubric) ? s.rubric : []).map((x) => clean(x, 100)).join("；")}\n学生:${clean(s.answer, 1200) || "(没写)"}${s.sketch ? "(附草图)" : ""}`
+    `${i + 1}.(${Number(s.points) || 0}分)${clean(s.q, 240)}\n参考:${clean(s.reference, 300)}\n得分点:${(Array.isArray(s.rubric) ? s.rubric.slice(0, 6) : []).map((x) => clean(x, 60)).join("；")}\n学生:${clean(s.answer, 800) || "(没写)"}${s.sketch ? "(附草图)" : ""}`
   ).join("\n");
   const prompt =
     `广西单招综合探究阅卷。按得分点打分，意思对即给分，不要求原文；没写写错0分；0.5倍数不超满分。\n` +
-    `题:${clean(item.title, 150)}\n材料:${clean(item.material, 1800)}\n${lines}\n` +
-    `只输出JSON:{"subs":[{"score":数字,"comment":"一句话点评≤40字"}]}共${subs.length}项顺序一致。`;
+    `题:${clean(item.title, 100)}\n材料:${clean(item.material, 900)}\n${lines}\n` +
+    `只输出JSON:{"subs":[{"score":数字,"comment":"点评≤24字"}]}共${subs.length}项顺序一致。`;
   const sketches = subs.map((s) => clean(s.sketch, 2000000)).filter((x) => x.startsWith("data:image/"));
   return { subs, prompt, sketches };
 }
@@ -78,7 +83,7 @@ async function callGLM(key, prompt, sketches) {
   return parseJSON(content);
 }
 
-async function callBailu(key, prompt, sketches) {
+async function callBailu(key, prompt, sketches, model = MODEL.bailu, maxTokens = 768) {
   const blocks = [{ type: "text", text: prompt }];
   for (const url of sketches.slice(0, 3)) {
     const m = url.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
@@ -88,8 +93,8 @@ async function callBailu(key, prompt, sketches) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: MODEL.bailu,
-      max_tokens: 1024,
+      model,
+      max_tokens: maxTokens,
       temperature: 0.1,
       messages: [{ role: "user", content: blocks.length > 1
         ? [{ type: "text", text: prompt }, ...sketches.slice(0, 3).map((url) => ({ type: "image_url", image_url: { url } }))]
@@ -102,30 +107,51 @@ async function callBailu(key, prompt, sketches) {
   return parseJSON(text);
 }
 
-async function gradeItem(keys, item, requested) {
+async function gradeOneBailu(keys, item, model) {
+  // 单组（或单个小问）打分；空返回/坏JSON自动重试一次并放大输出预算
+  // （bailu-auto 可能把输出预算用在思考上，短 max_tokens 时正文为空）。
   const { subs, prompt, sketches } = buildPrompt(item);
-  const order = ["bailu"];
-  const errs = [];
-  for (const provider of order) {
-    if (!keys[provider]) { errs.push(`${provider}: key not set`); continue; }
+  let lastErr;
+  for (const maxTokens of [768, 1536]) {
     try {
-      const out = provider === "zhipu"
-        ? await callGLM(keys.zhipu, prompt, sketches)
-        : await callBailu(keys.bailu, prompt, sketches);
+      const out = await callBailu(keys.bailu, prompt, sketches, model, maxTokens);
       const arr = Array.isArray(out?.subs) ? out.subs : [];
       if (arr.length !== subs.length) throw new Error("subs mismatch");
-      const graded = subs.map((s, i) => ({
+      return subs.map((s, i) => ({
         score: clamp(arr[i]?.score, Number(s.points) || 0),
         comment: clean(arr[i]?.comment, 160),
       }));
-      return {
-        score: graded.reduce((a, x) => a + x.score, 0),
-        subs: graded, provider, model: MODEL[provider],
-        fallback: provider !== order[0],
-      };
-    } catch (e) { errs.push(`${provider}: ${e?.message || e}`); }
+    } catch (e) { lastErr = e; }
   }
-  throw new Error(errs.join("; ") || "grade failed");
+  throw lastErr || new Error("grade failed");
+}
+
+async function gradeItem(keys, item, requested, model = MODEL.bailu) {
+  if (!keys.bailu) throw new Error("bailu: key not set");
+  const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
+  if (!subs.length) throw new Error("no subs");
+  const hasSketch = subs.some((s) => String(s?.sketch || "").startsWith("data:image/"));
+  let graded;
+  if (subs.length > 1 && !hasSketch) {
+    // 小问并行：每小问一个短提示请求，总耗时≈最慢一问而非整组长输出。
+    // 并发上限2，避免白鹿并发过高返回空/断连（实测3并发易空）。
+    graded = new Array(subs.length);
+    let next = 0;
+    async function worker() {
+      while (next < subs.length) {
+        const i = next++;
+        const one = await gradeOneBailu(keys, { title: item.title, material: item.material, subs: [subs[i]] }, model);
+        graded[i] = one[0];
+      }
+    }
+    await Promise.all([worker(), worker()]);
+  } else {
+    graded = await gradeOneBailu(keys, item, model);
+  }
+  return {
+    score: graded.reduce((a, x) => a + x.score, 0),
+    subs: graded, provider: "bailu", model, fallback: false,
+  };
 }
 
 export async function onRequest(context) {
@@ -136,9 +162,10 @@ export async function onRequest(context) {
   try {
     const body = await request.json();
     const requested = "bailu";
+    const bailuModel = pickBailuModel(body?.model);
     if (body?.ping) {
       const provider = "bailu";
-      return json({ ok: true, pong: true, provider, model: MODEL[provider], configured: !!keys[provider], via: "cloudflare" });
+      return json({ ok: true, pong: true, provider, model: bailuModel, configured: !!keys[provider], via: "cloudflare" });
     }
     if (!keys.zhipu && !keys.bailu) return json({ error: "no api key set" }, 500);
     const items = Array.isArray(body?.items) ? body.items.slice(0, 8) : [];
@@ -148,14 +175,14 @@ export async function onRequest(context) {
     async function worker() {
       while (next < items.length) {
         const i = next++;
-        grades[i] = await gradeItem(keys, items[i], requested);
+        grades[i] = await gradeItem(keys, items[i], requested, bailuModel);
       }
     }
-    await Promise.all([worker(), worker(), worker()]);
+    await Promise.all([worker(), worker()]);
     const providers = [...new Set(grades.map((g) => g.provider))];
     const provider = providers.length === 1 ? providers[0] : grades[0].provider;
     return json({
-      grades, provider, model: MODEL[provider],
+      grades, provider, model: bailuModel,
       fallback: grades.some((g) => g.fallback) || providers.length > 1,
       via: "cloudflare",
     });
