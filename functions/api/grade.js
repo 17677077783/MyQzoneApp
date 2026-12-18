@@ -121,7 +121,7 @@ async function gradeOneBailu(keys, item, model) {
         score: clamp(arr[i]?.score, Number(s.points) || 0),
         comment: clean(arr[i]?.comment, 160),
       }));
-    } catch (e) { lastErr = e; }
+    } catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 1500)); }
   }
   throw lastErr || new Error("grade failed");
 }
@@ -153,7 +153,7 @@ async function gradeItemModel(keys, item, subs, hasSketch, model) {
         graded[i] = one[0];
       }
     }
-    await Promise.all([worker(), worker()]);
+    await Promise.all([worker(), (async () => { await new Promise((r) => setTimeout(r, 800)); await worker(); })()]);
   } else {
     graded = await gradeOneBailu(keys, item, model);
   }
