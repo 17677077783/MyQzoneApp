@@ -11,7 +11,7 @@ const CORS = {
 };
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
-const MODEL = { zhipu: "glm-4.7-flash", bailu: "bailu-2.8-nvfp8" };
+const MODEL = { zhipu: "glm-4.7-flash", bailu: "bailu-2.8-nvfp8", doubao: "doubao-seed-evolving" };
 // 白鹿可选模型（测速/切换用）：请求带 model 时只认白名单。
 // 2026-12-18 实测单问：nvfp8 2.7s 最快（整组3问并行4-5s），2.8 10.1s，
 // 2.7-free 14.0s，auto 空返回失败，2.8-lite 503，2.8-free 模型不存在。故默认 nvfp8，失败切 2.8。
@@ -107,7 +107,7 @@ async function callBailu(key, prompt, sketches, model = MODEL.bailu, maxTokens =
   return parseJSON(text);
 }
 
-async function gradeOneBailu(keys, item, model) {
+async function callDoubao(key, prompt, sketches) {   const send = (content) => fetchJSON("https://ark.cn-beijing.volces.com/api/v3/chat/completions", {     method: "POST",     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },     body: JSON.stringify({       model: MODEL.doubao,       messages: [{ role: "user", content }],       temperature: 0.1,       max_tokens: 800,       thinking: { type: "disabled" },       response_format: { type: "json_object" },     }),   }, 60000);   let data;   try {     data = await send(sketches.length       ? [{ type: "text", text: prompt }, ...sketches.slice(0, 3).map((url) => ({ type: "image_url", image_url: { url } }))]       : prompt);   } catch (e) {     if (!sketches.length) throw e;     data = await send(prompt);   }   const content = data?.choices?.[0]?.message?.content;   if (!content) throw new Error("doubao empty");   return parseJSON(content); }   async function gradeOneBailu(keys, item, model) {
   // 单组（或单个小问）打分；空返回/坏JSON自动重试一次并放大输出预算
   // （bailu-auto 可能把输出预算用在思考上，短 max_tokens 时正文为空）。
   const { subs, prompt, sketches } = buildPrompt(item);
@@ -127,7 +127,7 @@ async function gradeOneBailu(keys, item, model) {
 }
 
 async function gradeItem(keys, item, requested, model = MODEL.bailu) {
-  if (requested === "zhipu") {
+  if (requested === "doubao") {     if (!keys.doubao) throw new Error("doubao: key not set");     const { subs, prompt, sketches } = buildPrompt(item);     const out = await callDoubao(keys.doubao, prompt, sketches);     const arr = Array.isArray(out?.subs) ? out.subs : [];     if (arr.length !== subs.length) throw new Error("subs mismatch");     const graded = subs.map((s, i) => ({       score: clamp(arr[i]?.score, Number(s.points) || 0),       comment: clean(arr[i]?.comment, 160),     }));     return { score: graded.reduce((a, x) => a + x.score, 0), subs: graded, provider: "doubao", model: MODEL.doubao, fallback: false };   }   if (requested === "zhipu") {
     // 智谱走服务器旧密钥（Pages 环境变量），不直连、不进软件。
     if (!keys.zhipu) throw new Error("zhipu: key not set");
     const { subs, prompt, sketches } = buildPrompt(item);
@@ -180,16 +180,16 @@ export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim() };
+  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim(), doubao: String(env.ARK_API_KEY || env.DOUBAO_API_KEY || "").trim() };
   try {
     const body = await request.json();
-    const requested = body?.provider === "zhipu" ? "zhipu" : "bailu";
+    const requested = body?.provider === "zhipu" ? "zhipu" : body?.provider === "doubao" ? "doubao" : "bailu";
     const bailuModel = pickBailuModel(body?.model);
     if (body?.ping) {
       const provider = requested;
-      return json({ ok: true, pong: true, provider, model: provider === "zhipu" ? MODEL.zhipu : bailuModel, configured: !!keys[provider], via: "cloudflare" });
+      return json({ ok: true, pong: true, provider, model: provider === "zhipu" ? MODEL.zhipu : provider === "doubao" ? MODEL.doubao : bailuModel, configured: !!keys[provider], via: "cloudflare" });
     }
-    if (!keys.zhipu && !keys.bailu) return json({ error: "no api key set" }, 500);
+    if (!keys.zhipu && !keys.bailu && !keys.doubao) return json({ error: "no api key set" }, 500);
     const items = Array.isArray(body?.items) ? body.items.slice(0, 8) : [];
     if (!items.length) return json({ error: "no items" }, 400);
     const grades = new Array(items.length);
@@ -204,7 +204,7 @@ export async function onRequest(context) {
     const providers = [...new Set(grades.map((g) => g.provider))];
     const provider = providers.length === 1 ? providers[0] : grades[0].provider;
     return json({
-      grades, provider, model: requested === "zhipu" ? MODEL.zhipu : bailuModel,
+      grades, provider, model: requested === "zhipu" ? MODEL.zhipu : requested === "doubao" ? MODEL.doubao : bailuModel,
       fallback: grades.some((g) => g.fallback) || providers.length > 1,
       via: "cloudflare",
     });
