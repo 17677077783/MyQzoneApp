@@ -32,7 +32,7 @@ async function fetchJSON(url, init, timeoutMs) {
   try {
     const r = await fetch(url, { ...init, signal: ctrl.signal });
     const data = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(`http ${r.status} ${data?.error?.code || data?.error?.type || ""}`);
+    if (!r.ok) throw new Error(`http ${r.status} ${data?.error?.code || data?.error?.type || ""} ${clean(data?.error?.message, 120)}`.trim());
     return data;
   } finally { clearTimeout(timer); }
 }
@@ -107,9 +107,9 @@ async function gradeItem(keys, item, requested) {
   const order = requested === "bailu" ? ["bailu", "zhipu"]
     : requested === "zhipu" ? ["zhipu", "bailu"]
     : sketches.length ? ["bailu", "zhipu"] : ["zhipu", "bailu"];
-  let lastErr = null;
+  const errs = [];
   for (const provider of order) {
-    if (!keys[provider]) { lastErr = new Error(`${provider} key not set`); continue; }
+    if (!keys[provider]) { errs.push(`${provider}: key not set`); continue; }
     try {
       const out = provider === "zhipu"
         ? await callGLM(keys.zhipu, prompt, sketches)
@@ -125,16 +125,16 @@ async function gradeItem(keys, item, requested) {
         subs: graded, provider, model: MODEL[provider],
         fallback: provider !== order[0],
       };
-    } catch (e) { lastErr = e; }
+    } catch (e) { errs.push(`${provider}: ${e?.message || e}`); }
   }
-  throw lastErr instanceof Error ? lastErr : new Error("grade failed");
+  throw new Error(errs.join("; ") || "grade failed");
 }
 
 export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-  const keys = { zhipu: env.ZHIPU_API_KEY || "", bailu: env.BAILU_API_KEY || "" };
+  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim() };
   try {
     const body = await request.json();
     const requested = body?.provider === "bailu" ? "bailu" : body?.provider === "zhipu" ? "zhipu" : "";
