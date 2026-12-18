@@ -1,14 +1,14 @@
 {
-  "version": "0.6.19",
-  "versionCode": 39,
+  "version": "0.6.20",
+  "versionCode": 40,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk",
-    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk",
-    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk",
-    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7eab034d2387394bf36eaf185e4a8a006a7206de/danzhao/app.apk"
+    "https://cdn.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7670ea908f218d9d9ef66568528fc61f3c8c67bc/danzhao/app.apk",
+    "https://gcore.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7670ea908f218d9d9ef66568528fc61f3c8c67bc/danzhao/app.apk",
+    "https://fastly.jsdelivr.net/gh/liaojiazhou/guangxidanzhaobeikao@7670ea908f218d9d9ef66568528fc61f3c8c67bc/danzhao/app.apk"
   ],
-  "notes": "题库扩到3500道，按大纲删偏题补大题判断；新增大画布、新题弹窗；每日一套试卷；主页美化；同步云端题库自动清理旧题保持与云端同步；排行榜完整显示；默认头像更换。",
-  "sha256": "e18188af44e847723c3ca644cb5b190380e7634ca0d89c46a77392711361b7c9",
-  "size": 472004
+  "notes": "综合大题改为整组开放答题；AI打分只保留白鹿并走近线路，本地分和AI分显示在参考答案下方；设置新增AI测速；排行榜刷新增加状态提示；解析更简洁；修复科目题数和图标颜色；单选干扰项更接近正确答案，不能再靠选项最长猜答案；备用网页线路更换。",
+  "sha256": "fd6df70de7b228d3e06b31efb73b85716c5409967c7f31ea23d69b752ec31429",
+  "size": 496580
 }
