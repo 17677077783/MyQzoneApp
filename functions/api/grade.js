@@ -11,10 +11,10 @@ const CORS = {
 };
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
-const MODEL = { zhipu: "glm-4.7-flash", bailu: "bailu-auto" };
-// 白鹿可选模型（测速/切换用）：请求带 model 时只认白名单，默认 bailu-auto。
-// 候选：bailu-2.7-free（旧版免费，通常更快）、bailu-2.8 / bailu-2.8-free（旗舰，较慢）、
-// bailu-2.8-lite（轻量，曾有上游 temporarily unavailable，需实测再启用）。
+const MODEL = { zhipu: "glm-4.7-flash", bailu: "bailu-2.8-nvfp8" };
+// 白鹿可选模型（测速/切换用）：请求带 model 时只认白名单。
+// 2026-12-18 实测单问：nvfp8 2.7s 最快（整组3问并行4-5s），2.8 10.1s，
+// 2.7-free 14.0s，auto 空返回失败，2.8-lite 503，2.8-free 模型不存在。故默认 nvfp8，失败切 2.8。
 const BAILU_MODELS = ["bailu-auto", "bailu-2.7-free", "bailu-2.8", "bailu-2.8-free", "bailu-2.8-lite", "bailu-2.8-nvfp8"];
 const pickBailuModel = (m) => BAILU_MODELS.includes(m) ? m : MODEL.bailu;
 
@@ -131,6 +131,15 @@ async function gradeItem(keys, item, requested, model = MODEL.bailu) {
   const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
   if (!subs.length) throw new Error("no subs");
   const hasSketch = subs.some((s) => String(s?.sketch || "").startsWith("data:image/"));
+  try {
+    return await gradeItemModel(keys, item, subs, hasSketch, model);
+  } catch (e) {
+    if (model === "bailu-2.8") throw e;
+    const r = await gradeItemModel(keys, item, subs, hasSketch, "bailu-2.8");
+    return { ...r, fallback: true };
+  }
+}
+async function gradeItemModel(keys, item, subs, hasSketch, model) {
   let graded;
   if (subs.length > 1 && !hasSketch) {
     // 小问并行：每小问一个短提示请求，总耗时≈最慢一问而非整组长输出。
