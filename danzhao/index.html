@@ -5942,9 +5942,10 @@ function fetchPapers(manual){
         .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
         .then(function(data){
           var c=cleanPapers(data);
-          if(c&&(c.papers.length||c.bank.length)&&c.version>=(papersData&&papersData.version||0)&&(!best||(c.version||0)>(cleanPapers(best).version||0)))best=data;
-          /* 任一线路拉到：再等 1.5 秒看有没有更新的版本，然后用最好的那份，不等卡住的线路 */
-          if(best&&!grace)grace=setTimeout(finish,1500);
+          var bc=best?cleanPapers(best):null;
+          if(c&&(c.papers.length||c.bank.length)&&c.version>=(papersData&&papersData.version||0)&&(!bc||c.version>bc.version||(c.version===bc.version&&c.bank.length>bc.bank.length)))best=data;
+          /* 任一线路拉到后短暂等更新/更全的一份；题库明显不全时多等一会，避免旧镜像抢先报3441 */
+          if(best&&!grace)grace=setTimeout(finish,(cleanPapers(best).bank.length<2757?4000:1500));
         })
         .catch(function(){})
         .then(function(){settled++;if(settled>=PAPERS_URLS.length)finish();});
@@ -8601,6 +8602,7 @@ window.__dzCloud={version:APP_VERSION,checkUpdate:checkUpdate,syncNow:syncNow,sb
 
 /* 打开软件：先显示缓存试卷，再联网拉新卷；有未上报成绩顺带上报 */
 renderPapers(papersData&&papersData.papers.length?"显示本机已拉到的试卷，正在联网检查新卷…":null);
+dzCaptureEmbedded();
 fetchPapers(false);
 scheduleReport();
 cloudInit();
@@ -11223,28 +11225,27 @@ body.dz-guest-on.dz-timer-on .examhead{top:calc(208px + env(safe-area-inset-top,
 <style id="dz-dialog-style">
 #dzDialogOverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25);opacity:0;transition:opacity .18s ease}
 #dzDialogOverlay.show{opacity:1}
-#dzDialogOverlay .dz-dialog{width:min(100%,320px);overflow:hidden;border-radius:20px;background:rgba(255,255,255,.94);color:#14181d;box-shadow:0 22px 60px rgba(0,0,0,.28);transform:scale(.94) translateY(8px);transition:transform .2s cubic-bezier(.2,.9,.25,1.15)}
+#dzDialogOverlay .dz-dialog{width:min(100%,340px);overflow:hidden;border-radius:28px;background:rgba(255,255,255,.97);color:#14181d;box-shadow:0 24px 64px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.8);transform:scale(.94) translateY(10px);transition:transform .22s cubic-bezier(.2,.9,.25,1.15)}
 #dzDialogOverlay.show .dz-dialog{transform:none}
-#dzDialogOverlay .dz-dialog-body{padding:22px 22px 18px;text-align:center}
-#dzDialogOverlay .dz-dialog-title{font-size:18px;font-weight:700;line-height:1.4;letter-spacing:.01em}
-#dzDialogOverlay .dz-dialog-msg{margin-top:7px;font-size:14px;line-height:1.6;color:#5f6872;white-space:pre-wrap;word-break:break-word}
+#dzDialogOverlay .dz-dialog-body{padding:26px 24px 6px;text-align:center}
+#dzDialogOverlay .dz-dialog-title{font-size:20px;font-weight:800;line-height:1.35;letter-spacing:.01em}
+#dzDialogOverlay .dz-dialog-msg{margin-top:10px;font-size:15px;line-height:1.65;color:#5f6872;white-space:pre-wrap;word-break:break-word}
 #dzDialogOverlay .dz-dialog-title:empty,#dzDialogOverlay .dz-dialog-msg:empty{display:none}
 #dzDialogOverlay .dz-dialog-title:empty+.dz-dialog-msg{margin-top:0;font-size:16px;color:#14181d}
-#dzDialogOverlay .dz-dialog-actions{display:flex;border-top:1px solid rgba(60,60,67,.16)}
-#dzDialogOverlay .dz-dialog-btn{flex:1;min-height:52px;border:0;background:transparent;color:#007aff;font:inherit;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#dzDialogOverlay .dz-dialog-btn+.dz-dialog-btn{border-left:1px solid rgba(60,60,67,.16)}
-#dzDialogOverlay .dz-dialog-btn:active{background:rgba(120,120,128,.14)}
-#dzDialogOverlay .dz-dialog-btn.strong{font-weight:700}
-#dzDialogOverlay .dz-dialog-btn.danger{color:#ff3b30}
+#dzDialogOverlay .dz-dialog-actions{display:flex;gap:12px;padding:18px 20px 20px}
+#dzDialogOverlay .dz-dialog-btn{flex:1;min-height:50px;border:0;border-radius:16px;background:rgba(120,120,128,.13);color:#3a3a3c;font:inherit;font-size:16px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none!important;box-shadow:none!important}
+#dzDialogOverlay .dz-dialog-btn:focus,#dzDialogOverlay .dz-dialog-btn:focus-visible{outline:none!important;box-shadow:none!important}
+#dzDialogOverlay .dz-dialog-btn:active{transform:scale(.97);filter:brightness(.96)}
+#dzDialogOverlay .dz-dialog-btn.strong{background:linear-gradient(135deg,#0a84ff,#007aff);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(0,122,255,.28)!important}
+#dzDialogOverlay .dz-dialog-btn.strong:focus,#dzDialogOverlay .dz-dialog-btn.strong:focus-visible{outline:none!important;box-shadow:0 8px 20px rgba(0,122,255,.28)!important}
+#dzDialogOverlay .dz-dialog-btn.danger{background:linear-gradient(135deg,#ff453a,#ff3b30);color:#fff}
 html[data-theme="dark"] #dzDialogOverlay{background:rgba(0,0,0,.55)}
 html[data-theme="dark"] #dzDialogOverlay .dz-dialog{background:rgba(35,39,45,.96);color:#f2f4f7;box-shadow:0 22px 60px rgba(0,0,0,.55)}
 html[data-theme="dark"] #dzDialogOverlay .dz-dialog-msg{color:#aeb6bf}
 html[data-theme="dark"] #dzDialogOverlay .dz-dialog-title:empty+.dz-dialog-msg{color:#f2f4f7}
-html[data-theme="dark"] #dzDialogOverlay .dz-dialog-actions{border-top-color:rgba(235,235,245,.16)}
-html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn{color:#0a84ff}
-html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn+.dz-dialog-btn{border-left-color:rgba(235,235,245,.16)}
-html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn:active{background:rgba(235,235,245,.10)}
-html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{color:#ff453a}
+html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn{background:rgba(235,235,245,.13);color:#f2f4f7}
+html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.strong{background:linear-gradient(135deg,#0a84ff,#0066d6);color:#fff}
+html[data-theme="dark"] #dzDialogOverlay .dz-dialog-btn.danger{background:linear-gradient(135deg,#ff453a,#d70015);color:#fff}
 @media(prefers-reduced-motion:reduce){#dzDialogOverlay,#dzDialogOverlay .dz-dialog{transition:none}}
 </style>
 <script id="dz-dialog-script">
