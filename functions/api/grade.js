@@ -280,7 +280,7 @@ export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim(), doubao: String(env.DOUBAO_API_KEY || "").trim() };
+  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim(), doubao: String(env.DOUBAO_API_KEY || env.ARK_API_KEY || "").trim() };
   try {
     const body = await request.json();
     const requested = ["zhipu", "doubao"].includes(body?.provider) ? body.provider : "bailu";
@@ -289,10 +289,10 @@ export async function onRequest(context) {
       const provider = requested;
       return json({ ok: true, pong: true, provider, model: provider === "bailu" ? bailuModel : MODEL[provider], configured: !!keys[provider], via: "cloudflare" });
     }
-    if (!keys[requested]) return json({ error: "no api key set" }, 500);
     if (!originOk(request, env)) return json({ error: "origin not allowed" }, 403);
     const user = await verifyLogin(request, env);
     if (!user) return json({ error: "unauthorized", detail: "请先登录后再使用AI打分" }, 401);
+    if (!keys[requested]) return json({ error: "no api key set" }, 500);
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     if (!(await rateLimit(env, "u:" + user.username, 60))) return json({ error: "rate limited" }, 429);
     if (!(await rateLimit(env, "ip:" + ip, 120))) return json({ error: "rate limited" }, 429);
