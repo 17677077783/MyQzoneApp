@@ -1,11 +1,11 @@
 {
-  "version": "0.6.21",
-  "versionCode": 41,
+  "version": "0.6.22",
+  "versionCode": 42,
   "apk": "https://danzhao-beikao.pages.dev/app.apk",
   "apks": [
     "https://danzhao-beikao.pages.dev/app.apk"
   ],
-  "notes": "新增92道带图题，题库扩到3678道；按2027大纲全库审题，替换超纲题目；AI打分提速，请更新到最新版，旧版AI打分将停用。",
-  "sha256": "e4f3749d460abc03cb03f12b63d4ccf962614ad5f9f2f4629da9f129a05b8f66",
-  "size": 5094692
+  "notes": "安装包大幅缩小，题库图片云端同步，修复重复提示。",
+  "sha256": "1d3099529b0507cebb2c46fbd05e8bae21031e740f574e4d861f6407c58e7b46",
+  "size": 340932
 }
