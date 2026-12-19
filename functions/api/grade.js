@@ -1,8 +1,16 @@
 // Cloudflare Pages Function: /api/grade AI打分近线路
 // 客户端 -> Cloudflare边缘 -> 智谱(国内)，不再绕新加坡Supabase。
-// 密钥只放Pages环境变量 ZHIPU_API_KEY / BAILU_API_KEY / ARK_API_KEY，不进仓库不进软件
+// 密钥只放Pages环境变量 ZHIPU_API_KEY / BAILU_API_KEY，不进仓库不进软件。
 // 契约与Supabase grade-answer一致：{ping,provider} / {provider,items:[...]}
 // 返回 {grades,provider,model,fallback}。没配密钥时ping configured:false，客户端自动走旧线路。
+// 【2026-12-18 安全修复】打分（非 ping）必须带登录令牌 Authorization: Bearer <access_token>，
+// 服务端向 Supabase /auth/v1/user 验真（anon key 本身不算登录），匿名/伪造一律 401，不耗额度。
+// 另加 D1 限流（每账号 60 次/小时、每 IP 120 次/小时）与 Origin 白名单（有 Origin 时校验，
+// App WebView 无 Origin 放行靠令牌把关）。需 Pages 环境变量 SB_ANON_KEY（与 sync 接口共用）。
+// 部署顺序：先发客户端（请求带 access_token，旧服务端忽略该头无影响），再部署本文件；
+// 反过来旧客户端打分会 401 并自动保留本地分（不崩，但 AI 打分不可用直到更新）。
+// 注意：客户端 GRADE_URLS 里的 Supabase grade-answer 直连/转发线路同样必须加鉴权或下线，
+// 否则可绕过本接口刷智谱/白鹿额度，见部署说明。
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -46,10 +54,10 @@ function buildPrompt(item) {
   const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
   if (!subs.length) throw new Error("no subs");
   const lines = subs.map((s, i) =>
-    `${i + 1}.(${Number(s.points) || 0}分)${clean(s.q, 240)}\n参考:${clean(s.reference, 300)}\n得分点:${(Array.isArray(s.rubric) ? s.rubric.slice(0, 6) : []).map((x) => clean(x, 60)).join("；")}\n学生:${clean(s.answer, 800) || "(没写)"}${s.sketch ? "(附草图)" : ""}`
+    `${i + 1}.(${Number(s.points) || 0}分)${clean(s.q, 240)}\n【参考答案】:${clean(s.reference, 300)}\n【得分点】:${(Array.isArray(s.rubric) ? s.rubric.slice(0, 6) : []).map((x) => clean(x, 60)).join("；")}\n【学生答案】:${clean(s.answer, 800) || "(没写)"}${s.sketch ? "(附草图)" : ""}`
   ).join("\n");
   const prompt =
-    `广西单招综合探究阅卷。按得分点打分，意思对即给分，不要求原文；没写写错0分；0.5倍数不超满分。\n` +
+    `广西单招综合探究阅卷。严格逐小问只根据【学生答案】打分，【参考答案】和【得分点】是标准答案、不是学生写的，绝不能当成学生答案。学生答案与题目无关、乱写、地名店名、答非所问、没写，一律0分；只答到部分得分点按比例给分；意思对即给分不要求原文；0.5倍数不超满分。给分前先核对学生原文确实包含该得分点，核对不上不给。\n` +
     `题:${clean(item.title, 100)}\n材料:${clean(item.material, 900)}\n${lines}\n` +
     `只输出JSON:{"subs":[{"score":数字,"comment":"点评≤24字"}]}共${subs.length}项顺序一致。`;
   const sketches = subs.map((s) => clean(s.sketch, 2000000)).filter((x) => x.startsWith("data:image/"));
@@ -107,7 +115,38 @@ async function callBailu(key, prompt, sketches, model = MODEL.bailu, maxTokens =
   return parseJSON(text);
 }
 
-async function callDoubao(key, prompt, sketches) {   const send = (content) => fetchJSON("https://ark.cn-beijing.volces.com/api/v3/chat/completions", {     method: "POST",     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },     body: JSON.stringify({       model: MODEL.doubao,       messages: [{ role: "user", content }],       temperature: 0.1,       max_tokens: 800,       thinking: { type: "disabled" },       response_format: { type: "json_object" },     }),   }, 60000);   let data;   try {     data = await send(sketches.length       ? [{ type: "text", text: prompt }, ...sketches.slice(0, 3).map((url) => ({ type: "image_url", image_url: { url } }))]       : prompt);   } catch (e) {     if (!sketches.length) throw e;     data = await send(prompt);   }   const content = data?.choices?.[0]?.message?.content;   if (!content) throw new Error("doubao empty");   return parseJSON(content); }   async function gradeOneBailu(keys, item, model) {
+
+async function callDoubao(key, prompt) {
+  const data = await fetchJSON("https://ark.cn-beijing.volces.com/api/v3/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model: MODEL.doubao, temperature: 0.1, max_tokens: 768,
+      messages: [{ role: "user", content: prompt }] }),
+  }, 60000);
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error("doubao empty");
+  return { out: parseJSON(content), usage: Number(data?.usage?.total_tokens) || 0 };
+}
+// 豆包服务器每日限额：49万token/天（D1计数，防匿名刷爆免费额度欠费）。
+async function doubaoReserve(env, estTokens) {
+  if (!env.DB) throw new Error("doubao: db not bound");
+  const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_usage(day TEXT, provider TEXT, calls INTEGER, tokens INTEGER, PRIMARY KEY(day,provider))").run();
+  const r = await env.DB.prepare(
+    "INSERT INTO ai_usage(day,provider,calls,tokens) VALUES(?,'doubao',1,?) " +
+    "ON CONFLICT(day,provider) DO UPDATE SET calls=calls+1, tokens=tokens+excluded.tokens " +
+    "WHERE ai_usage.tokens+excluded.tokens<=490000 AND ai_usage.calls<1000 RETURNING tokens"
+  ).bind(day, estTokens).first();
+  if (!r) throw new Error("doubao daily limit");
+  return day;
+}
+async function doubaoSettle(env, day, estTokens, actual) {
+  if (!env.DB || !actual) return;
+  try { await env.DB.prepare("UPDATE ai_usage SET tokens=MAX(0,tokens-?+?) WHERE day=? AND provider='doubao'")
+    .bind(estTokens, actual, day).run(); } catch {}
+}
+
+async function gradeOneBailu(keys, item, model) {
   // 单组（或单个小问）打分；空返回/坏JSON自动重试一次并放大输出预算
   // （bailu-auto 可能把输出预算用在思考上，短 max_tokens 时正文为空）。
   const { subs, prompt, sketches } = buildPrompt(item);
@@ -126,8 +165,8 @@ async function callDoubao(key, prompt, sketches) {   const send = (content) => f
   throw lastErr || new Error("grade failed");
 }
 
-async function gradeItem(keys, item, requested, model = MODEL.bailu) {
-  if (requested === "doubao") {     if (!keys.doubao) throw new Error("doubao: key not set");     const { subs, prompt, sketches } = buildPrompt(item);     const out = await callDoubao(keys.doubao, prompt, sketches);     const arr = Array.isArray(out?.subs) ? out.subs : [];     if (arr.length !== subs.length) throw new Error("subs mismatch");     const graded = subs.map((s, i) => ({       score: clamp(arr[i]?.score, Number(s.points) || 0),       comment: clean(arr[i]?.comment, 160),     }));     return { score: graded.reduce((a, x) => a + x.score, 0), subs: graded, provider: "doubao", model: MODEL.doubao, fallback: false };   }   if (requested === "zhipu") {
+async function gradeItem(keys, item, requested, model = MODEL.bailu, env = {}) {
+  if (requested === "zhipu") {
     // 智谱走服务器旧密钥（Pages 环境变量），不直连、不进软件。
     if (!keys.zhipu) throw new Error("zhipu: key not set");
     const { subs, prompt, sketches } = buildPrompt(item);
@@ -139,6 +178,27 @@ async function gradeItem(keys, item, requested, model = MODEL.bailu) {
       comment: clean(arr[i]?.comment, 160),
     }));
     return { score: graded.reduce((a, x) => a + x.score, 0), subs: graded, provider: "zhipu", model: MODEL.zhipu, fallback: false };
+  }
+  if (requested === "doubao") {
+    if (!keys.doubao) throw new Error("doubao: key not set");
+    const { subs, prompt } = buildPrompt(item);
+    const day = await doubaoReserve(env, 1500);
+    let out, usage;
+    try {
+      ({ out, usage } = await callDoubao(keys.doubao, prompt));
+    } catch (e) {
+      // 失败退回预留的 token 额度（calls 计数保留防刷）
+      try { await env.DB.prepare("UPDATE ai_usage SET tokens=MAX(0,tokens-1500) WHERE day=? AND provider='doubao'").bind(day).run(); } catch {}
+      throw e;
+    }
+    await doubaoSettle(env, day, 1500, usage);
+    const arr = Array.isArray(out?.subs) ? out.subs : [];
+    while (arr.length < subs.length) arr.push({ score: 0, comment: "未评到" });
+    const graded = subs.map((x, i) => ({
+      score: clamp(arr[i]?.score, Number(x.points) || 0),
+      comment: clean(arr[i]?.comment, 160),
+    }));
+    return { score: graded.reduce((a, x) => a + x.score, 0), subs: graded, provider: "doubao", model: MODEL.doubao, fallback: false };
   }
   if (!keys.bailu) throw new Error("bailu: key not set");
   const subs = Array.isArray(item?.subs) ? item.subs.slice(0, 8) : [];
@@ -176,20 +236,66 @@ async function gradeItemModel(keys, item, subs, hasSketch, model) {
   };
 }
 
+
+const SUPABASE_URL = "https://koxqndylpugndcpoebgr.supabase.co";
+const ALLOWED_ORIGINS = ["https://danzhao-beikao.pages.dev"];
+function originOk(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  if (!origin) return true; // App WebView / 非浏览器请求无 Origin，靠登录令牌把关
+  const extra = String(env.GRADE_ALLOWED_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return ALLOWED_ORIGINS.includes(origin) || extra.includes(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+// 验登录令牌：向 Supabase 查令牌主人，只认本应用账号（*@danzhao.local）。
+// anon key 是公开的，拿它冒充 Bearer 直接拒绝。
+async function verifyLogin(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  if (!token || !env.SB_ANON_KEY || token === String(env.SB_ANON_KEY).trim()) return null;
+  let r;
+  try {
+    r = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: env.SB_ANON_KEY, Authorization: "Bearer " + token },
+    });
+  } catch { return null; }
+  if (!r.ok) return null;
+  const u = await r.json().catch(() => null);
+  const email = String(u?.email || "");
+  if (!email.endsWith("@danzhao.local")) return null;
+  return { username: email.split("@")[0] };
+}
+// D1 固定窗口限流：grade_rate(bucket, window_start, calls)，窗口 1 小时。
+async function rateLimit(env, bucket, limit) {
+  if (!env.DB) return false; // 无 DB 无法限流，fail-closed（豆包限额本来就依赖同一 DB 绑定）
+  const win = Math.floor(Date.now() / 3600e3);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS grade_rate(bucket TEXT, win INTEGER, calls INTEGER, PRIMARY KEY(bucket,win))").run();
+  const r = await env.DB.prepare(
+    "INSERT INTO grade_rate(bucket,win,calls) VALUES(?,?,1) " +
+    "ON CONFLICT(bucket,win) DO UPDATE SET calls=calls+1 WHERE grade_rate.calls<? RETURNING calls"
+  ).bind(bucket, win, limit).first();
+  return !!r;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim(), doubao: String(env.ARK_API_KEY || env.DOUBAO_API_KEY || "").trim() };
+  const keys = { zhipu: String(env.ZHIPU_API_KEY || "").trim(), bailu: String(env.BAILU_API_KEY || "").trim(), doubao: String(env.DOUBAO_API_KEY || "").trim() };
   try {
     const body = await request.json();
-    const requested = body?.provider === "zhipu" ? "zhipu" : body?.provider === "doubao" ? "doubao" : "bailu";
+    const requested = ["zhipu", "doubao"].includes(body?.provider) ? body.provider : "bailu";
     const bailuModel = pickBailuModel(body?.model);
     if (body?.ping) {
       const provider = requested;
-      return json({ ok: true, pong: true, provider, model: provider === "zhipu" ? MODEL.zhipu : provider === "doubao" ? MODEL.doubao : bailuModel, configured: !!keys[provider], via: "cloudflare" });
+      return json({ ok: true, pong: true, provider, model: provider === "bailu" ? bailuModel : MODEL[provider], configured: !!keys[provider], via: "cloudflare" });
     }
-    if (!keys.zhipu && !keys.bailu && !keys.doubao) return json({ error: "no api key set" }, 500);
+    if (!keys[requested]) return json({ error: "no api key set" }, 500);
+    if (!originOk(request, env)) return json({ error: "origin not allowed" }, 403);
+    const user = await verifyLogin(request, env);
+    if (!user) return json({ error: "unauthorized", detail: "请先登录后再使用AI打分" }, 401);
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!(await rateLimit(env, "u:" + user.username, 60))) return json({ error: "rate limited" }, 429);
+    if (!(await rateLimit(env, "ip:" + ip, 120))) return json({ error: "rate limited" }, 429);
     const items = Array.isArray(body?.items) ? body.items.slice(0, 8) : [];
     if (!items.length) return json({ error: "no items" }, 400);
     const grades = new Array(items.length);
@@ -197,14 +303,14 @@ export async function onRequest(context) {
     async function worker() {
       while (next < items.length) {
         const i = next++;
-        grades[i] = await gradeItem(keys, items[i], requested, bailuModel);
+        grades[i] = await gradeItem(keys, items[i], requested, bailuModel, env);
       }
     }
     await Promise.all([worker(), worker()]);
     const providers = [...new Set(grades.map((g) => g.provider))];
     const provider = providers.length === 1 ? providers[0] : grades[0].provider;
     return json({
-      grades, provider, model: requested === "zhipu" ? MODEL.zhipu : requested === "doubao" ? MODEL.doubao : bailuModel,
+      grades, provider, model: requested === "bailu" ? bailuModel : MODEL[requested],
       fallback: grades.some((g) => g.fallback) || providers.length > 1,
       via: "cloudflare",
     });
@@ -212,5 +318,3 @@ export async function onRequest(context) {
     return json({ error: "grade failed", detail: String(e?.message || e).slice(0, 200) }, 502);
   }
 }
-// 豆包密钥轮换复查部署
-// 豆包密钥轮换复查部署2
